@@ -4,6 +4,7 @@ import Header from '../components/global/Header.astro';
 import Footer from '../components/global/Footer.astro';
 import WhatsAppFloat from '../components/global/WhatsAppFloat.astro';
 import Tracking from '../components/global/Tracking.astro';
+import CookieConsent from '../components/global/CookieConsent.astro';
 import { site } from '../config/site';
 import { organizationJsonLd, websiteJsonLd } from '../lib/seo';
 import { assetPath } from '../lib/paths';
@@ -37,8 +38,6 @@ const baseLd = [organizationJsonLd(site, origin.href), websiteJsonLd(site, origi
 const pageLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const allLd = [...baseLd, ...pageLd];
 
-const gtmId = import.meta.env.PUBLIC_GTM_ID as string | undefined;
-const gtmOrigin = (import.meta.env.PUBLIC_GTM_SERVER_ORIGIN as string | undefined)?.replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -70,19 +69,7 @@ const gtmOrigin = (import.meta.env.PUBLIC_GTM_SERVER_ORIGIN as string | undefine
     <Tracking />
   </head>
   <body class={bodyClass || undefined}>
-    {
-      gtmId && gtmOrigin && (
-        <noscript>
-          <iframe
-            src={`${gtmOrigin}/ns.html?id=${gtmId}`}
-            height="0"
-            width="0"
-            style="display:none;visibility:hidden"
-            title="gtm"
-          />
-        </noscript>
-      )
-    }
+    {/* Sem iframe noscript do GTM: sem JavaScript não há como pedir consentimento (LGPD). */}
     <a class="sr-only" href="#conteudo">Ir para o conteúdo</a>
     <Header />
     <main id="conteudo">
@@ -90,6 +77,7 @@ const gtmOrigin = (import.meta.env.PUBLIC_GTM_SERVER_ORIGIN as string | undefine
     </main>
     <Footer />
     <WhatsAppFloat />
+    <CookieConsent />
   </body>
 </html>
 

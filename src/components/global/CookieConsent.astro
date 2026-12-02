@@ -1,0 +1,196 @@
+---
+import { sitePath } from '../../lib/paths';
+const privacyHref = sitePath('/privacidade') + '#cookies';
+---
+
+<div id="cc" class="cc" role="dialog" aria-modal="false" aria-labelledby="cc-title" hidden>
+  <div class="cc__inner">
+    <p id="cc-title" class="cc__title">Cookies e privacidade</p>
+    <p class="cc__text">
+      Usamos cookies necessários para o site funcionar. Com a sua permissão, também usamos cookies de estatísticas e de
+      marketing para melhorar o site e medir anúncios. Você escolhe.{' '}
+      <a href={privacyHref}>Saiba mais</a>.
+    </p>
+
+    <div id="cc-panel" class="cc__panel" hidden>
+      <label class="cc__opt">
+        <input type="checkbox" checked disabled />
+        <span><strong>Necessários</strong>: funcionamento e segurança. Sempre ativos.</span>
+      </label>
+      <label class="cc__opt">
+        <input type="checkbox" id="cc-a" />
+        <span><strong>Estatísticas</strong>: entender como o site é usado.</span>
+      </label>
+      <label class="cc__opt">
+        <input type="checkbox" id="cc-m" />
+        <span><strong>Marketing</strong>: medir e personalizar anúncios.</span>
+      </label>
+    </div>
+
+    <div class="cc__actions">
+      <button type="button" class="cc__btn" id="cc-reject">Recusar não essenciais</button>
+      <button type="button" class="cc__btn" id="cc-custom">Personalizar</button>
+      <button type="button" class="cc__btn" id="cc-save" hidden>Salvar escolha</button>
+      <button type="button" class="cc__btn" id="cc-accept">Aceitar todos</button>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    var KEY = 'uniplace_consent_v1';
+    var banner = document.getElementById('cc');
+    var panel = document.getElementById('cc-panel');
+    var boxA = document.getElementById('cc-a');
+    var boxM = document.getElementById('cc-m');
+    var btnSave = document.getElementById('cc-save');
+    var btnCustom = document.getElementById('cc-custom');
+    if (!banner) return;
+
+    function read() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY) || 'null');
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function apply(c) {
+      var analytics = c.a ? 'granted' : 'denied';
+      var ads = c.m ? 'granted' : 'denied';
+      if (window.gtag) {
+        window.gtag('consent', 'update', {
+          analytics_storage: analytics,
+          ad_storage: ads,
+          ad_user_data: ads,
+          ad_personalization: ads,
+        });
+      }
+      if (c.a || c.m) {
+        if (window.uniplaceLoadTracking) window.uniplaceLoadTracking();
+      } else if (window.__uniplaceTrackingLoaded) {
+        // Revogação depois de carregar: recarrega para descartar as ferramentas.
+        location.reload();
+      }
+    }
+
+    function save(a, m) {
+      var c = { a: !!a, m: !!m, t: Date.now() };
+      try {
+        localStorage.setItem(KEY, JSON.stringify(c));
+      } catch (e) {}
+      banner.hidden = true;
+      apply(c);
+    }
+
+    function show(openPanel) {
+      var c = read() || {};
+      boxA.checked = !!c.a;
+      boxM.checked = !!c.m;
+      panel.hidden = !openPanel;
+      btnSave.hidden = !openPanel;
+      btnCustom.hidden = !!openPanel;
+      banner.hidden = false;
+    }
+
+    document.getElementById('cc-accept').addEventListener('click', function () {
+      save(true, true);
+    });
+    document.getElementById('cc-reject').addEventListener('click', function () {
+      save(false, false);
+    });
+    btnCustom.addEventListener('click', function () {
+      show(true);
+    });
+    btnSave.addEventListener('click', function () {
+      save(boxA.checked, boxM.checked);
+    });
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('[data-cookie-prefs]')) {
+        e.preventDefault();
+        show(true);
+      }
+    });
+
+    var stored = read();
+    if (stored) apply(stored);
+    else show(false);
+  })();
+</script>
+
+<style>
+  .cc {
+    position: fixed;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: var(--space-3);
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .cc[hidden] {
+    display: none;
+  }
+  .cc__inner {
+    pointer-events: auto;
+    width: 100%;
+    max-width: 42rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--color-surface);
+    color: var(--color-ink);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 32px rgb(63 59 55 / 0.18);
+    font-size: var(--text-small);
+  }
+  .cc__title {
+    margin: 0 0 0.35rem;
+    font-weight: 700;
+  }
+  .cc__text {
+    margin: 0 0 0.75rem;
+    line-height: 1.5;
+  }
+  .cc__panel {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0 0 0.9rem;
+  }
+  .cc__panel[hidden],
+  .cc__btn[hidden] {
+    display: none;
+  }
+  .cc__opt {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+  }
+  .cc__opt input {
+    margin-top: 0.2rem;
+  }
+  .cc__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  /* Recusar e aceitar com o mesmo peso visual (sem induzir a escolha). */
+  .cc__btn {
+    flex: 1 1 9rem;
+    padding: 0.6rem 0.9rem;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--color-ink-soft);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .cc__btn:hover,
+  .cc__btn:focus-visible {
+    border-color: var(--color-primary);
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+</style>

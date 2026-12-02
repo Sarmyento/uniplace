@@ -1,24 +1,137 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../config/site';
+import { sitePath } from '../lib/paths';
 ---
 
-<BaseLayout title={`Termos | ${site.name}`} description="Termos de uso do site Uniplace.">
+<BaseLayout
+  title={`Termos de uso | ${site.name}`}
+  description="Regras de uso do site da Uniplace Imóveis: informações dos imóveis, atendimento, propriedade intelectual e responsabilidades."
+>
   <section class="section">
     <div class="container prose">
+      <p class="eyebrow">Legal</p>
       <h1>Termos de uso</h1>
+      <p class="meta">Última atualização: {site.legal.atualizadoEm}</p>
+
       <p>
-        O site {site.domain} apresenta informações sobre imóveis e serviços da Uniplace Imóveis. Anúncios e
-        disponibilidade dependem do feed e da operação. Valores e condições estão sujeitos a confirmação.
+        Ao usar o site {site.domain.replace('https://', '')}, você concorda com estes termos. Se não concordar, não
+        use o site. O tratamento dos seus dados pessoais está descrito na
+        <a href={sitePath('/privacidade')}>Política de Privacidade</a>.
       </p>
-      <p>Endereços de imóveis em páginas públicas: apenas bairro e rua, sem número ou complemento.</p>
-      <p>Texto jurídico completo será revisado antes do go-live.</p>
+
+      <h2>1. Quem somos</h2>
+      <p>
+        O site é mantido pela {site.legal.razaoSocial || site.name}, imobiliária com corretores associados em Belo
+        Horizonte, Nova Lima e Contagem.
+        {site.legal.cnpj && ` CNPJ ${site.legal.cnpj}.`}
+        {site.legal.creci && ` CRECI ${site.legal.creci}.`}
+        Endereço: {site.contact.address}.
+      </p>
+
+      <h2>2. O que o site oferece</h2>
+      <p>
+        O site apresenta imóveis à venda, guias sobre compra e venda e canais para falar com a Uniplace: comprar,
+        anunciar um imóvel ou se associar como corretor. Usar o site não tem custo.
+      </p>
+
+      <h2>3. Informações sobre os imóveis</h2>
+      <ul>
+        <li>
+          As informações vêm de proprietários, corretores e do nosso sistema, e podem mudar sem aviso. Um imóvel pode
+          ser vendido, retirado ou ter dados atualizados depois de publicado.
+        </li>
+        <li>
+          Preço, metragem, taxas de condomínio, IPTU, comodidades e fotos estão sujeitos a confirmação. Fotos são
+          ilustrativas e podem não refletir o estado atual do imóvel.
+        </li>
+        <li>
+          O conteúdo do site <strong>não é proposta nem oferta vinculante</strong>. Qualquer negócio só existe depois
+          de formalizado por escrito, com a documentação do imóvel e das partes conferida.
+        </li>
+        <li>Nas páginas públicas mostramos apenas rua e bairro, sem número ou complemento do imóvel.</li>
+      </ul>
+
+      <h2>4. Atendimento e corretores associados</h2>
+      <p>
+        O primeiro contato é feito com a Uniplace, que pode encaminhar você a um corretor associado. Os corretores
+        associados atuam em parceria com a Uniplace, sem exclusividade. A remuneração da intermediação (comissão) é
+        combinada em contrato próprio, antes de qualquer serviço. Nenhum valor é cobrado pelo uso do site.
+      </p>
+      <p>
+        Não prometemos prazo nem preço de venda. Prometemos processo claro e informação honesta sobre cada etapa.
+      </p>
+
+      <h2>5. Uso adequado</h2>
+      <p>Ao usar o site, você se compromete a:</p>
+      <ul>
+        <li>fornecer informações verdadeiras e que sejam suas, ou que você tenha autorização para informar;</li>
+        <li>não usar o site para fraude, spam, assédio ou qualquer finalidade ilegal;</li>
+        <li>
+          não copiar o conteúdo ou os dados dos imóveis de forma automatizada (robôs, scraping) nem tentar
+          prejudicar a segurança ou o funcionamento do site.
+        </li>
+      </ul>
+
+      <h2>6. Propriedade intelectual</h2>
+      <p>
+        A marca Uniplace, o logotipo, os textos, o design e o código do site pertencem à Uniplace ou são usados com
+        autorização. As fotos e descrições dos imóveis pertencem aos seus titulares e são divulgadas com
+        autorização deles. Não é permitido reproduzir, copiar ou distribuir esse conteúdo sem autorização por
+        escrito.
+      </p>
+
+      <h2>7. Links e serviços de terceiros</h2>
+      <p>
+        O site pode apontar para serviços de terceiros, como WhatsApp, Google Maps e QuintoAndar. Esses serviços têm
+        termos e políticas próprios, e a Uniplace não controla nem responde por eles.
+      </p>
+
+      <h2>8. Responsabilidade</h2>
+      <p>
+        Trabalhamos para manter o site correto e disponível, mas ele é oferecido como está, sem garantia de
+        funcionamento ininterrupto. Nos limites da lei, a Uniplace não responde por decisões tomadas apenas com base
+        no conteúdo do site sem confirmação com a nossa equipe, nem por indisponibilidades fora do nosso controle.
+        Nada destes termos limita direitos do consumidor previstos no Código de Defesa do Consumidor.
+      </p>
+
+      <h2>9. Mudanças nestes termos</h2>
+      <p>
+        Podemos atualizar estes termos. A data no topo mostra a versão mais recente. Continuar usando o site depois
+        de uma atualização significa que você concorda com a nova versão.
+      </p>
+
+      <h2>10. Lei aplicável e foro</h2>
+      <p>
+        Estes termos seguem a lei brasileira. Fica eleito o foro da comarca de Belo Horizonte, Minas Gerais,
+        ressalvado o direito do consumidor de propor ação no foro do seu domicílio.
+      </p>
+
+      <h2>11. Contato</h2>
+      <p>
+        Dúvidas sobre estes termos: <a href={sitePath('/contato')}>página de contato</a> ou
+        <!--email_off--><strong>{site.contact.email}</strong><!--email_on-->.
+      </p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .prose {
-    max-width: 40rem;
+    max-width: 44rem;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--text-eyebrow);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .meta {
+    font-size: var(--text-small);
+    color: var(--color-neutral-500);
+  }
+  h2 {
+    margin-top: 2rem;
   }
 </style>

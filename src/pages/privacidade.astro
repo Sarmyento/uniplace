@@ -1,28 +1,232 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site } from '../config/site';
+import { sitePath } from '../lib/paths';
+
+const dpoEmail = site.legal.encarregadoEmail || site.contact.email;
 ---
 
-<BaseLayout title={`Privacidade | ${site.name}`} description="Política de privacidade Uniplace (LGPD).">
+<BaseLayout
+  title={`Política de Privacidade | ${site.name}`}
+  description="Como a Uniplace Imóveis trata dados pessoais, usa cookies e atende seus direitos, conforme a LGPD."
+>
   <section class="section">
     <div class="container prose">
-      <h1>Privacidade</h1>
+      <p class="eyebrow">Legal</p>
+      <h1>Política de Privacidade</h1>
+      <p class="meta">Última atualização: {site.legal.atualizadoEm}</p>
+
       <p>
-        A Uniplace trata dados pessoais conforme a LGPD. Usamos dados de formulários e WhatsApp para atendimento,
-        associação de corretores, alertas de imóveis e comunicações com consentimento.
+        Esta política explica quais dados pessoais a {site.name} coleta quando você usa o site {site.domain.replace('https://', '')},
+        para que usamos, com quem compartilhamos e como você exerce seus direitos, conforme a Lei Geral de Proteção de
+        Dados (Lei 13.709/2018, a LGPD).
+      </p>
+
+      <h2>1. Quem é a responsável pelos seus dados</h2>
+      <p>
+        A responsável (controladora) é a <strong>{site.legal.razaoSocial || site.name}</strong>, imobiliária com
+        corretores associados em Belo Horizonte, Nova Lima e Contagem.
+      </p>
+      <ul>
+        {site.legal.cnpj && <li>CNPJ: {site.legal.cnpj}</li>}
+        {site.legal.creci && <li>CRECI: {site.legal.creci}</li>}
+        <li>Endereço: {site.contact.address}</li>
+        <li>
+          Encarregado pelo tratamento de dados pessoais{site.legal.encarregadoNome ? `: ${site.legal.encarregadoNome}` : ''}.
+          Contato: <!--email_off-->{dpoEmail}<!--email_on-->
+        </li>
+      </ul>
+
+      <h2>2. Dados que coletamos e para quê</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Situação</th>
+              <th>Dados</th>
+              <th>Finalidade</th>
+              <th>Base legal (LGPD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Contato por WhatsApp, e-mail ou formulário</td>
+              <td>Nome, telefone, e-mail, mensagem e imóvel de interesse</td>
+              <td>Responder, agendar visitas e conduzir o atendimento</td>
+              <td>Procedimentos preliminares a contrato (art. 7º, V) e legítimo interesse (art. 7º, IX)</td>
+            </tr>
+            <tr>
+              <td>Quero anunciar meu imóvel</td>
+              <td>Dados de contato e informações do imóvel. Documentos só são pedidos durante o atendimento</td>
+              <td>Avaliar, captar, divulgar e acompanhar visitas e propostas</td>
+              <td>Procedimentos preliminares a contrato (art. 7º, V) e obrigação legal (art. 7º, II)</td>
+            </tr>
+            <tr>
+              <td>Quero me associar (corretores)</td>
+              <td>Nome, telefone, e-mail e CRECI</td>
+              <td>Avaliar o pedido e conduzir a associação</td>
+              <td>Procedimentos preliminares a contrato (art. 7º, V)</td>
+            </tr>
+            <tr>
+              <td>Alerta de imóveis e novidades</td>
+              <td>Contato e preferências de busca (cidade, tipo, faixa de preço, bairros)</td>
+              <td>Avisar sobre imóveis compatíveis e enviar novidades</td>
+              <td>Consentimento (art. 7º, I), que você pode retirar quando quiser</td>
+            </tr>
+            <tr>
+              <td>Navegação no site</td>
+              <td>Endereço IP, tipo de dispositivo e navegador, páginas visitadas, origem do acesso</td>
+              <td>Fazer o site funcionar e com segurança (necessários). Medir uso e personalizar anúncios (somente com seu consentimento)</td>
+              <td>Legítimo interesse para o necessário (art. 7º, IX). Consentimento para estatísticas e marketing (art. 7º, I)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Nas páginas públicas dos imóveis mostramos apenas rua e bairro, sem número ou complemento. Não pedimos senhas,
+        dados de cartão ou documentos pelo site. Se um atendimento exigir documentos, isso é combinado diretamente com
+        você, por um canal adequado.
+      </p>
+
+      <h2 id="cookies">3. Cookies e tecnologias semelhantes</h2>
+      <p>Usamos três categorias. Só a primeira é carregada sem a sua escolha.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Categoria</th>
+              <th>Para que serve</th>
+              <th>Ferramentas</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Necessários</strong></td>
+              <td>Funcionamento, segurança e lembrar a sua escolha de cookies. Não podem ser desligados</td>
+              <td>Armazenamento local do navegador (sua preferência de consentimento)</td>
+            </tr>
+            <tr>
+              <td><strong>Estatísticas</strong></td>
+              <td>Entender como o site é usado para melhorá-lo (páginas mais vistas, tempo de visita, mapas de cliques)</td>
+              <td>Google Tag Manager, Google Analytics, Microsoft Clarity</td>
+            </tr>
+            <tr>
+              <td><strong>Marketing</strong></td>
+              <td>Medir resultados de anúncios e mostrar anúncios mais relevantes</td>
+              <td>Meta Pixel, Google Ads e ferramentas de remarketing</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p>
+        As ferramentas de estatística e de marketing só são carregadas depois que você aceitar. Você pode recusar, e
+        o site continua funcionando normalmente. Para mudar de ideia a qualquer momento, use o botão
+        <strong>Preferências de cookies</strong> no rodapé do site. Também é possível bloquear cookies nas
+        configurações do seu navegador.
+      </p>
+
+      <h2>4. Com quem compartilhamos</h2>
+      <ul>
+        <li>
+          <strong>Corretores associados</strong> da Uniplace, para atender o seu pedido (visita, anúncio ou associação).
+        </li>
+        <li>
+          <strong>Fornecedores de tecnologia</strong> que nos ajudam a operar o site e o atendimento: hospedagem, CRM,
+          envio de e-mail, mensagens (WhatsApp, da Meta) e as ferramentas de análise e publicidade acima, quando você
+          as aceitar.
+        </li>
+        <li><strong>Autoridades</strong>, quando houver obrigação legal ou ordem judicial.</li>
+      </ul>
+      <p>Não vendemos dados pessoais. Fornecedores só podem usar os dados para prestar o serviço contratado.</p>
+
+      <h2>5. Transferência internacional</h2>
+      <p>
+        Alguns fornecedores (por exemplo Google, Meta, Microsoft e provedores de hospedagem) podem tratar dados em
+        outros países. Quando isso acontece, buscamos fornecedores que ofereçam garantias adequadas, como previsto na
+        LGPD (art. 33).
+      </p>
+
+      <h2>6. Por quanto tempo guardamos</h2>
+      <p>
+        Guardamos os dados pelo tempo necessário para a finalidade que motivou a coleta e, depois, pelos prazos que a
+        lei exigir (por exemplo, para registros de negociação). Dados tratados com base em consentimento são mantidos
+        até você retirá-lo. Depois disso, eliminamos ou anonimizamos os dados, salvo se a lei autorizar a guarda.
+      </p>
+
+      <h2>7. Seus direitos</h2>
+      <p>
+        Você pode pedir, a qualquer momento: confirmação de que tratamos seus dados; acesso; correção de dados
+        incompletos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em
+        desacordo com a lei; portabilidade; informação sobre com quem compartilhamos; eliminação dos dados tratados
+        com consentimento; retirada do consentimento; e revisão de decisões automatizadas.
       </p>
       <p>
-        Tracking (GTM / Meta / Google) e ferramentas de engajamento seguem o plano interno e só coletam o necessário.
-        Não enviamos PII no dataLayer de analytics.
+        Para exercer esses direitos, escreva para <!--email_off--><strong>{dpoEmail}</strong><!--email_on--> e informe
+        seu nome e como falar com você. Respondemos em até 15 dias. Se achar que seus dados não foram tratados
+        corretamente, você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).
       </p>
-      <p>Para exercer direitos ou dúvidas: {site.contact.email}.</p>
-      <p>Texto jurídico completo será revisado antes do go-live com mídia paga.</p>
+
+      <h2>8. Segurança</h2>
+      <p>
+        Adotamos medidas técnicas e organizacionais para proteger os dados, como conexão segura (HTTPS), controle de
+        acesso e uso de fornecedores reconhecidos. Nenhum sistema é totalmente imune a incidentes. Se houver um
+        incidente que possa causar risco relevante, avisaremos você e a ANPD, nos termos da lei.
+      </p>
+
+      <h2>9. Crianças e adolescentes</h2>
+      <p>
+        O site é voltado a maiores de 18 anos. Não coletamos intencionalmente dados de crianças e adolescentes. Se
+        você identificar algum caso, avise pelo contato acima para providenciarmos a exclusão.
+      </p>
+
+      <h2>10. Mudanças nesta política</h2>
+      <p>
+        Podemos atualizar esta política. A data no topo mostra a versão mais recente. Quando a mudança for relevante,
+        avisaremos no próprio site.
+      </p>
+
+      <p>
+        Veja também os <a href={sitePath('/termos')}>Termos de uso</a>.
+      </p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
   .prose {
-    max-width: 40rem;
+    max-width: 52rem;
+  }
+  .eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: var(--text-eyebrow);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .meta {
+    font-size: var(--text-small);
+    color: var(--color-neutral-500);
+  }
+  h2 {
+    margin-top: 2rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 1rem 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-small);
+  }
+  th,
+  td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-border);
+  }
+  th {
+    background: var(--color-surface);
   }
 </style>

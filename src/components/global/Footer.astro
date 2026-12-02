@@ -18,7 +18,11 @@ const footerNav = nav.filter((n) => n.href !== '/');
       <p>{site.contact.email}</p>
       <!--email_on-->
       <p>{site.contact.address}</p>
-      <p><a href={sitePath('/privacidade')}>Privacidade</a> · <a href={sitePath('/termos')}>Termos</a></p>
+      <p>
+        <a href={sitePath('/privacidade')}>Privacidade</a> · <a href={sitePath('/termos')}>Termos</a> ·
+        <button type="button" class="linklike" data-cookie-prefs>Preferências de cookies</button>
+      </p>
+      {site.legal.creci && <p class="muted">CRECI {site.legal.creci}{site.legal.cnpj && ` · CNPJ ${site.legal.cnpj}`}</p>}
     </div>
     <div>
       <p class="label">Navegação</p>
@@ -69,6 +73,17 @@ const footerNav = nav.filter((n) => n.href !== '/');
   .muted {
     opacity: 0.85;
     font-size: var(--text-small);
+  }
+
+  .linklike {
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
 
   .footer__nav {
