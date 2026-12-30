@@ -172,6 +172,18 @@ p {
   font-weight: 500;
   padding: 4px 9px;
 }
+.cartao__selo {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 42px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: 7px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 9px;
+}
 .cartao__meta {
   position: absolute;
   z-index: 1;
@@ -204,6 +216,10 @@ p {
     left: 8px;
     top: 8px;
     font-size: 0.72rem;
+  }
+  .cartao__selo {
+    left: 8px;
+    top: 36px;
   }
   .cartao__meta {
     left: 10px;

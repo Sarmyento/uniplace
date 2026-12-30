@@ -16,6 +16,7 @@ const dados = todos.map((i) => ({
   city: i.city,
   price: i.price,
   priceValue: i.priceValue,
+  aluguel: i.aluguel,
   bedrooms: i.bedrooms,
   area: i.area,
   parking: i.parking,
@@ -28,6 +29,7 @@ const amenidades = [...new Set(todos.flatMap((i) => i.amenities))]
   .sort((a, b) => b.n - a.n);
 
 const campos = [
+  { k: 'negocio', nome: 'Negócio', resumo: 'Todos', icone: 'M15 7a4 4 0 1 1-3.6 5.7L5 19v-3h3v-3h3' },
   { k: 'cidade', nome: 'Cidade', resumo: 'Todas', icone: 'M3 20V9h7v11M10 20V4h8v16M2 20h20M6 12h1M6 16h1M13 8h2M13 12h2M13 16h2' },
   { k: 'bairro', nome: 'Bairro', resumo: 'Todos os bairros', icone: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' },
   { k: 'tipo', nome: 'Tipo', resumo: 'Qualquer tipo', icone: 'M4 11l8-7 8 7M6 10v10h12V10' },
@@ -130,6 +132,7 @@ const campos = [
     city: string;
     price: string;
     priceValue: number;
+    aluguel: boolean;
     bedrooms: number;
     area: number;
     parking: number;
@@ -146,7 +149,7 @@ const campos = [
   const gaveta = um('[data-gaveta]');
   const fundo = um('[data-fundo]');
 
-  const filtro = { cidade: new Set<string>(), bairro: new Set<string>(), tipo: new Set<string>(), am: new Set<string>(), quartos: 0, de: 0, ate: 0 };
+  const filtro = { cidade: new Set<string>(), bairro: new Set<string>(), tipo: new Set<string>(), am: new Set<string>(), quartos: 0, de: 0, ate: 0, negocio: '' };
   type Lista = 'cidade' | 'bairro' | 'tipo';
   const MULTI: Record<Lista, { todos: string; resumo: string; varios: string; campo: 'city' | 'neighborhood' | 'type' }> = {
     cidade: { todos: 'Todas as cidades', resumo: 'Todas', varios: 'cidades', campo: 'city' },
@@ -166,6 +169,11 @@ const campos = [
     if (i.image) {
       const img = a.appendChild(document.createElement('img'));
       Object.assign(img, { alt: '', loading: 'lazy', decoding: 'async', width: 406, height: 536, src: i.image });
+    }
+    if (i.aluguel) {
+      const selo = a.appendChild(document.createElement('span'));
+      selo.className = 'cartao__selo';
+      selo.textContent = 'Aluguel';
     }
     const preco = a.appendChild(document.createElement('span'));
     preco.className = 'cartao__preco';
@@ -197,6 +205,9 @@ const campos = [
   function filtra() {
     achados = todos.filter(
       (i) =>
+        (!filtro.negocio || i.aluguel === (filtro.negocio === 'alugar')) &&
+        /* faixa de valor sem escolher o negócio vale para venda: preço mensal não se compara */
+        (!(filtro.de || filtro.ate) || i.aluguel === (filtro.negocio === 'alugar')) &&
         (!filtro.cidade.size || filtro.cidade.has(i.city)) &&
         (!filtro.bairro.size || filtro.bairro.has(i.neighborhood)) &&
         (!filtro.tipo.size || filtro.tipo.has(i.type)) &&
@@ -240,6 +251,9 @@ const campos = [
     um(`[data-resumo="${k}"]`).textContent = !s.size ? MULTI[k].resumo : s.size === 1 ? [...s][0] : `${s.size} ${MULTI[k].varios}`;
   }
   (Object.keys(MULTI) as Lista[]).forEach(lista);
+  um('[data-pop="negocio"]').replaceChildren(
+    ...[['', 'Comprar ou alugar'], ['comprar', 'Comprar'], ['alugar', 'Alugar']].map(([v, r]) => opcao('negocio', v, r, !v)),
+  );
   um('[data-pop="quartos"]').replaceChildren(
     ...[[0, 'Qualquer'], [2, '2 ou mais'], [3, '3 ou mais'], [4, '4 ou mais']].map(([v, r]) =>
       opcao('quartos', String(v), String(r), v === 0),
@@ -313,6 +327,17 @@ const campos = [
     const o = alvo.closest<HTMLElement>('[data-k]');
     if (!o) return;
     const { k, v = '' } = o.dataset;
+    if (k === 'negocio') {
+      filtro.negocio = v;
+      um('[data-resumo="negocio"]').textContent = v ? o.textContent : 'Todos';
+      varios('[data-k="negocio"]').forEach((b) => b.setAttribute('aria-checked', String(b === o)));
+      /* a faixa de venda não serve para aluguel, e vice-versa */
+      de.value = ate.value = erro.textContent = '';
+      filtro.de = filtro.ate = 0;
+      um('[data-resumo="valor"]').textContent = 'Sem limite';
+      fechaListas();
+      return filtra();
+    }
     if (k === 'quartos') {
       filtro.quartos = Number(v);
       um('[data-resumo="quartos"]').textContent = o.textContent;
@@ -552,7 +577,7 @@ const campos = [
   .pop[hidden] {
     display: none;
   }
-  .campo:nth-child(n + 4) .pop {
+  .campo:nth-child(n + 5) .pop {
     left: auto;
     right: 0;
   }
@@ -755,7 +780,7 @@ const campos = [
   @media (max-width: 759px) {
     .barra {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       padding: 6px;
     }
     .barra.fixa {
@@ -779,13 +804,14 @@ const campos = [
       font-size: 0.7rem;
     }
     .mais {
+      grid-column: span 2;
       height: 46px;
       padding: 0 6px;
       font-size: 0.82rem;
       border-radius: 12px;
     }
     .pop,
-    .campo:nth-child(n + 4) .pop {
+    .campo:nth-child(n + 5) .pop {
       left: 8px;
       right: 8px;
       width: auto;

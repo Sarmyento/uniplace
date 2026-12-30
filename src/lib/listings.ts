@@ -13,6 +13,8 @@ export interface Listing {
   state: string;
   price: string;
   priceValue: number;
+  /** Locação. O feed não tem campo próprio: vem do começo do endereço ("aluguel-"). */
+  aluguel: boolean;
   condominioFee: string;
   iptuFee: string;
   bedrooms: number;
@@ -69,6 +71,9 @@ function parseListings(xml: string): Listing[] {
     const featuresRaw = getTag(block, 'features');
     const amenitiesRaw = getTag(block, 'amenities');
 
+    const aluguel = slugRaw.toLowerCase().startsWith('aluguel-');
+    const price = getTag(block, 'price') || (priceValue ? formatPrice(priceValue) : 'Sob consulta');
+
     return {
       id,
       slug: slugRaw.toLowerCase(),
@@ -78,8 +83,9 @@ function parseListings(xml: string): Listing[] {
       neighborhood: getTag(block, 'neighborhood'),
       city: getTag(block, 'city'),
       state: getTag(block, 'state') || 'MG',
-      price: getTag(block, 'price') || (priceValue ? formatPrice(priceValue) : 'Sob consulta'),
+      price: aluguel && priceValue ? `${price}/mês` : price,
       priceValue,
+      aluguel,
       condominioFee: getTag(block, 'condominio_fee'),
       iptuFee: getTag(block, 'iptu_fee'),
       bedrooms: Number(getTag(block, 'bedrooms')) || 0,

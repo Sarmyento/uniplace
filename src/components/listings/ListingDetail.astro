@@ -24,7 +24,7 @@ const capitulos: { rotulo: string; titulo: string; texto?: string; dados?: Dado[
     titulo: i.area ? `${i.area} m² em ${i.neighborhood}` : nome,
     texto: i.title,
     dados: [
-      [i.price, 'valor'],
+      [i.price, i.aluguel ? 'aluguel' : 'valor'],
       ...(i.condominioFee ? ([[i.condominioFee, 'condomínio']] as Dado[]) : []),
       ...(i.iptuFee ? ([[i.iptuFee, 'IPTU']] as Dado[]) : []),
       [i.id, 'código'],
@@ -75,6 +75,7 @@ const blocos = capitulos.map((_, c) => {
     <div class="capa__texto">
       <div>
         <p><a href={sitePath('/#imoveis-home')}>Imóveis</a> · {local}</p>
+        {i.aluguel && <span class="selo">Aluguel</span>}
         <h1>{nome}</h1>
       </div>
       <div class="placa">
@@ -443,6 +444,16 @@ const blocos = capitulos.map((_, c) => {
     justify-content: space-between;
     gap: 22px;
     pointer-events: none;
+  }
+  .selo {
+    display: inline-block;
+    margin-bottom: 8px;
+    padding: 5px 14px;
+    border-radius: 99px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-size: 0.85rem;
+    font-weight: 600;
   }
   .capa__texto a {
     color: inherit;

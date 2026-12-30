@@ -13,6 +13,7 @@ const { listing } = Astro.props;
 <article class="cartao">
   <a href={sitePath(`/${listing.slug}`)}>
     {listing.image && <img src={listing.image} alt="" width="406" height="536" loading="lazy" decoding="async" />}
+    {listing.aluguel && <span class="cartao__selo">Aluguel</span>}
     <span class="cartao__preco">{listing.price}</span>
     <div class="cartao__meta">
       <h3>{nomeCurto(listing)}</h3>
