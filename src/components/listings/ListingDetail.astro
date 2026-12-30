@@ -1,5 +1,5 @@
 ---
-import { getListingMapEmbedUrl, getListingMapExternalUrl, type Listing } from '../../lib/listings';
+import { getListingMapEmbedUrl, type Listing } from '../../lib/listings';
 import { nomeCurto } from '../../lib/cartao';
 import { site } from '../../config/site';
 import { sitePath } from '../../lib/paths';
@@ -118,8 +118,8 @@ const blocos = capitulos.map((_, c) => {
           {c.mapa && (
             <div class="mapa" data-mapa={getListingMapEmbedUrl(i)}>
               <button type="button">Ver o bairro no mapa</button>
-              <a href={getListingMapExternalUrl(i)} target="_blank" rel="noopener noreferrer">
-                Abrir no Google Maps
+              <a class="do-bairro" href={`${sitePath('/')}?${new URLSearchParams({ cidade: i.city, bairro: i.neighborhood })}#imoveis-home`}>
+                Ver imóveis do bairro
               </a>
             </div>
           )}
@@ -248,10 +248,11 @@ const blocos = capitulos.map((_, c) => {
 
     /* mapa do bairro, carregado só a pedido */
     const mapa = um('[data-mapa]');
-    mapa?.querySelector('button')?.addEventListener('click', () => {
+    mapa?.querySelector('button')?.addEventListener('click', (e) => {
       const quadro = document.createElement('iframe');
       Object.assign(quadro, { title: 'Mapa do bairro', src: mapa.dataset.mapa, loading: 'lazy' });
-      mapa.replaceChildren(quadro);
+      /* só o botão do mapa dá lugar ao quadro; o atalho do bairro continua */
+      (e.currentTarget as HTMLElement).replaceWith(quadro);
     });
 
     /* atalhos: quando chegam ao topo, viram uma barra lateral */
@@ -632,6 +633,14 @@ const blocos = capitulos.map((_, c) => {
     align-items: center;
     gap: 16px;
     margin-top: 24px;
+  }
+  .mapa .do-bairro {
+    border-radius: 99px;
+    padding: 11px 20px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    text-decoration: none;
   }
   .mapa button {
     border-radius: 99px;

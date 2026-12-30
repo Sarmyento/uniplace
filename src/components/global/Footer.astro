@@ -37,6 +37,7 @@ const footerNav = nav.filter((n) => n.href !== '/');
   </div>
   <div class="container footer__copy">
     <small>&copy; {year} {site.name}. Imobiliária com corretores associados.</small>
+    <small>Site produzido por Sarmy.</small>
   </div>
 </footer>
 
@@ -101,5 +102,9 @@ const footerNav = nav.filter((n) => n.href !== '/');
   .footer__copy {
     opacity: 0.75;
     font-size: var(--text-small);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
   }
 </style>

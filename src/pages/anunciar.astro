@@ -1,41 +1,98 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, waUrl } from '../config/site';
+
+/* Condições do QuintoAndar conferidas em 30/12/2026 (proprietario.quintoandar.com.br). Revisar se mudarem. */
+const caminhos = [
+  {
+    id: 'vender',
+    titulo: 'Quero vender',
+    chamada: 'Um só cadastro leva o imóvel ao site da Uniplace, ao QuintoAndar e aos corretores associados.',
+    itens: [
+      ['Anúncio gratuito', 'Você só paga quando a venda acontece.'],
+      ['Fotos profissionais', 'O QuintoAndar fotografa o imóvel sem custo para o proprietário.'],
+      ['Documentos analisados', 'No QuintoAndar, a análise dos documentos do imóvel e das partes não tem custo adicional.'],
+      ['Negociação acompanhada', 'Especialistas intermediam as propostas e tiram dúvidas até a etapa de cartório.'],
+    ],
+    botao: 'Quero vender',
+    mensagem: 'Olá! Quero anunciar meu imóvel para venda com a Uniplace.',
+  },
+  {
+    id: 'alugar',
+    titulo: 'Quero alugar',
+    chamada: 'Com a parceria QuintoAndar, a Uniplace também cuida do anúncio do seu imóvel para locação.',
+    itens: [
+      ['Aluguel garantido', 'O QuintoAndar garante o pagamento ao proprietário todo dia 12.'],
+      ['Cobertura de reparos', 'Até R$ 50 mil em reparos no fim do contrato.'],
+      ['Anúncio gratuito', 'Você só paga depois que o imóvel for alugado.'],
+      ['Tudo pelo aplicativo', 'Visitas e propostas acompanhadas em um só lugar.'],
+    ],
+    botao: 'Quero alugar meu imóvel',
+    mensagem: 'Olá! Quero anunciar meu imóvel para locação com a Uniplace.',
+  },
+];
+const passos = [
+  ['Fale com a Uniplace', 'Conte o endereço, o tipo do imóvel e se quer vender ou alugar.'],
+  ['Alinhamos preço e documentos', 'Conferimos o que falta e o valor que faz sentido para a região.'],
+  ['Fotos e publicação', 'O imóvel entra nos canais combinados, com um anúncio só e sem informação desencontrada.'],
+  ['Visitas e propostas', 'Acompanhamos os interessados até o contrato.'],
+];
 ---
 
 <BaseLayout
   title={`Anunciar imóvel | ${site.name}`}
-  description="Anuncie grátis: site Uniplace, Quinto Andar e corretores associados. Um cadastro só."
+  description="Anuncie grátis para vender ou alugar: Uniplace, parceria QuintoAndar e corretores associados em BH, Nova Lima e Contagem."
 >
   <section class="section">
-    <div class="container prose">
-      <p class="eyebrow">Vender</p>
+    <div class="container">
+      <p class="eyebrow">Para proprietários</p>
       <h1>Um cadastro. Vários canais.</h1>
-      <p>
-        Cadastro gratuito. Seu imóvel pode circular no site da Uniplace, no Quinto Andar e com os corretores
-        associados, sem espalhar anúncios desencontrados.
-      </p>
-      <ol>
-        <li>Fale no WhatsApp da Uniplace</li>
-        <li>Alinhamos imóvel, docs e expectativa de preço</li>
-        <li>Publicamos e acompanhamos visitas e propostas</li>
+      <p class="abre">Venda ou alugue com atendimento da Uniplace em Belo Horizonte, Nova Lima e Contagem.</p>
+
+      <div class="caminhos">
+        {
+          caminhos.map((c) => (
+            <article class="caminho" id={c.id}>
+              <h2>{c.titulo}</h2>
+              <p>{c.chamada}</p>
+              <dl>
+                {c.itens.map(([t, d]) => (
+                  <div>
+                    <dt>{t}</dt>
+                    <dd>{d}</dd>
+                  </div>
+                ))}
+              </dl>
+              <a class="btn btn-primary" href={waUrl(c.mensagem)} data-lead-source={`anunciar-${c.id}`}>
+                {c.botao}
+              </a>
+            </article>
+          ))
+        }
+      </div>
+
+      <h2 class="como">Como funciona</h2>
+      <ol class="passos">
+        {
+          passos.map(([t, d]) => (
+            <li>
+              <b>{t}</b>
+              <span>{d}</span>
+            </li>
+          ))
+        }
       </ol>
-      <p>Não prometemos prazo ou preço de venda. Prometemos processo claro.</p>
-      <a
-        class="btn btn-primary"
-        href={waUrl('Olá! Quero anunciar meu imóvel na Uniplace.')}
-        data-lead-source="anunciar"
-      >
-        Quero anunciar
-      </a>
+
+      <p class="nota">
+        Não prometemos prazo nem preço de venda ou locação. Prometemos processo claro. Garantias, coberturas e taxas
+        do QuintoAndar seguem as condições e o contrato do QuintoAndar, que podem mudar. Pergunte os valores antes de
+        anunciar.
+      </p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .prose {
-    max-width: 40rem;
-  }
   .eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -43,11 +100,74 @@ import { site, waUrl } from '../config/site';
     color: var(--color-primary);
     font-weight: 600;
   }
+  .abre {
+    max-width: 40rem;
+  }
+  .caminhos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+  .caminho {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    scroll-margin-top: var(--header-height);
+  }
+  .caminho h2 {
+    margin-top: 0;
+  }
+  dl {
+    display: grid;
+    gap: 0.9rem;
+    margin: 0.5rem 0 1.5rem;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: var(--text-small);
+  }
   .btn {
-    display: inline-block;
-    margin-top: 1rem;
+    margin-top: auto;
+    align-self: flex-start;
     padding: 0.75rem 1.25rem;
     border-radius: var(--radius-md);
     text-decoration: none;
+  }
+  .como {
+    margin-top: 3rem;
+  }
+  .passos {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem;
+    counter-reset: passo;
+  }
+  .passos li {
+    counter-increment: passo;
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    border-top: 2px solid var(--color-primary);
+    padding-top: 0.75rem;
+  }
+  .passos li::before {
+    content: counter(passo);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .nota {
+    max-width: 44rem;
+    margin-top: 2rem;
+    font-size: var(--text-small);
+    color: var(--color-neutral-500);
   }
 </style>
