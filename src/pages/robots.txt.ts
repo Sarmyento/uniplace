@@ -3,9 +3,9 @@ import { site } from '../config/site';
 
 /**
  * robots.txt gerado no build.
- * Preview (GitHub Pages) fica fechado para buscadores; produção libera e aponta o sitemap do domínio real.
+ * Fechado para buscadores até o lançamento; PUBLIC_ALLOW_INDEX=true libera e aponta o sitemap do domínio real.
  */
-const isPreview = import.meta.env.PUBLIC_DEPLOY_TARGET === 'github-pages';
+const isPreview = import.meta.env.PUBLIC_ALLOW_INDEX !== 'true';
 
 export const GET: APIRoute = () => {
   const body = isPreview

@@ -25,7 +25,7 @@ const {
   title = `${site.name} | ${site.tagline}`,
   description = site.tagline,
   image = '/og-default.svg',
-  noindex = import.meta.env.PUBLIC_DEPLOY_TARGET === 'github-pages',
+  noindex = import.meta.env.PUBLIC_ALLOW_INDEX !== 'true',
   bodyClass = '',
   jsonLd,
 } = Astro.props;
