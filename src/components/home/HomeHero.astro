@@ -128,6 +128,8 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   minis.forEach((m) => m.addEventListener('click', () => vai(Number(m.dataset.mini))));
   addEventListener('resize', () => trilho(atual));
   trilho(0);
+  /* fixa a posição inicial antes de ligar as transições: sem isso os anéis "viajam" na abertura */
+  void abertura.offsetWidth;
   requestAnimationFrame(() => {
     abertura.classList.add('pronta');
     legenda.classList.add('mostra');
@@ -302,6 +304,10 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   .legenda {
     position: absolute;
     border-radius: 50%;
+  }
+  .pronta .anel,
+  .pronta .mini,
+  .pronta .legenda {
     transition:
       top 0.9s cubic-bezier(0.65, 0, 0.35, 1),
       left 0.9s cubic-bezier(0.65, 0, 0.35, 1),
