@@ -2,29 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/home/HomeHero.astro';
 import Vitrine from '../components/home/Vitrine.astro';
-import FeatureGrid from '../components/sections/FeatureGrid.astro';
 import CTASection from '../components/sections/CTASection.astro';
 import RevealInit from '../components/sections/RevealInit.astro';
 import { site, waUrl } from '../config/site';
-import { sitePath } from '../lib/paths';
-
-const features = [
-  {
-    title: 'Comprar com clareza',
-    description: 'Imóveis reais em BH, Nova Lima e Contagem. Visita com corretor associado.',
-    icon: '/icons/3d/buy.webp',
-  },
-  {
-    title: 'Vender sem dispersão',
-    description: 'Um cadastro gratuito: site Uniplace, Quinto Andar e corretores associados.',
-    icon: '/icons/3d/sell.webp',
-  },
-  {
-    title: 'Acompanhamento local',
-    description: 'Processo claro do interesse à visita, com atendimento no WhatsApp da Uniplace.',
-    icon: '/icons/3d/visit.webp',
-  },
-];
 ---
 
 <BaseLayout
@@ -35,29 +15,6 @@ const features = [
   <HomeHero />
   <Vitrine />
 
-  <FeatureGrid
-    title="Por que a Uniplace"
-    items={features.map((f) => ({ title: f.title, description: f.description, icon: f.icon }))}
-  />
-
-  <section class="section">
-    <div class="container about-teaser reveal-up">
-      <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-      <h2>Imobiliária com corretores associados</h2>
-      <p>
-        Sócio público: {site.publicPartner}. Atendimento no WhatsApp da Uniplace. Equipe de corretores associados,
-        sem exclusividade.
-      </p>
-      <p>
-        <a href={sitePath('/sobre')}>Conhecer a Uniplace</a>
-        ·
-        <a href={sitePath('/bairros')}>Explorar bairros</a>
-        ·
-        <a href={sitePath('/blog')}>Ler o blog</a>
-      </p>
-    </div>
-  </section>
-
   <CTASection
     title="Fale com a Uniplace"
     text="Tire dúvidas, agende visita ou comece seu anúncio."
@@ -66,9 +23,3 @@ const features = [
   />
   <RevealInit />
 </BaseLayout>
-
-<style>
-  .about-teaser {
-    max-width: 42rem;
-  }
-</style>
