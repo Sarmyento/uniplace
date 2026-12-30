@@ -23,7 +23,7 @@ export const site = {
   legal: {
     razaoSocial: '' as string,
     cnpj: '' as string,
-    creci: '' as string,
+    creci: 'PJ 10.205' as string,
     encarregadoNome: '' as string,
     /** Se vazio, usa contact.email */
     encarregadoEmail: '' as string,
