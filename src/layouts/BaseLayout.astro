@@ -59,7 +59,8 @@ const allLd = [...baseLd, ...pageLd];
         try {
           t = localStorage.getItem('tema');
         } catch {}
-        if (t !== 'claro' && t !== 'escuro') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+        /* o padrão é o claro; o escuro só quando a pessoa escolhe */
+        if (t !== 'escuro') t = 'claro';
         document.documentElement.dataset.tema = t;
         /* a foto do cartão clicado vira a capa do imóvel (transição entre páginas) */
         addEventListener('click', (e) => {
