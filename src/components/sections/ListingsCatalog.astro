@@ -463,7 +463,7 @@ const locationSeed = [
     if (loadMoreBtn) {
       if (remaining > 0) {
         const nextBatch = Math.min(remaining, PAGE_SIZE);
-        loadMoreBtn.textContent = `Exibir mais ${nextBatch} imóvel${nextBatch === 1 ? '' : 'es'}`;
+        loadMoreBtn.textContent = `Exibir mais ${nextBatch} imóve${nextBatch === 1 ? 'l' : 'is'}`;
         loadMoreBtn.removeAttribute('hidden');
       } else {
         loadMoreBtn.setAttribute('hidden', '');
