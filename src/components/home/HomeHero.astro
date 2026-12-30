@@ -4,7 +4,9 @@ import { assetPath } from '../../lib/paths';
 /* Imagens ilustrativas geradas por IA (manhã, fim de tarde, noite). Não mostram imóvel da carteira. */
 const cena = (n: number) => ({
   foto: assetPath(`/images/hero/cena${n}.webp`),
-  vertical: assetPath(`/images/hero/cena${n}-v.webp`),
+  /* um arquivo por largura de tela */
+  deitada: [1280, 1800].map((w) => `${assetPath(`/images/hero/cena${n}-${w}.webp`)} ${w}w`).concat(`${assetPath(`/images/hero/cena${n}.webp`)} 2400w`).join(', '),
+  vertical: `${assetPath(`/images/hero/cena${n}-v-720.webp`)} 720w, ${assetPath(`/images/hero/cena${n}-v.webp`)} 1080w`,
   mini: assetPath(`/images/hero/cena${n}-mini.webp`),
 });
 const cenas = [
@@ -12,7 +14,7 @@ const cenas = [
   { titulo: ['ENCONTRE SEU LUGAR'], h: 'Onde morar', p: 'Vista, luz e espaço. Veja por dentro antes de visitar.', ...cena(2) },
   { titulo: ['EXPLORE', 'OS BAIRROS'], h: 'Onde você quer viver', p: 'Escolha o bairro na busca e compare.', ...cena(3) },
 ];
-const nuvens = `url('${assetPath('/images/hero/nuvens.jpg')}')`;
+const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
 ---
 
 <section class="abertura" data-abertura>
@@ -22,9 +24,13 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.jpg')}')`;
       cenas.map((c, i) => (
         <div class:list={['cena', { viva: i === 0 }]} data-cena data-h={c.h} data-p={c.p}>
           <picture>
-            <source media="(orientation: portrait)" srcset={c.vertical} />
+            <source media="(orientation: portrait)" srcset={c.vertical} sizes="max(100vw, 56vh)" />
             <img
               src={c.foto}
+              srcset={c.deitada}
+              sizes="max(100vw, 179vh)"
+              width="2400"
+              height="1340"
               alt=""
               fetchpriority={i === 0 ? 'high' : 'low'}
               loading={i === 0 ? 'eager' : 'lazy'}

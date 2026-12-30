@@ -9,6 +9,7 @@ import CookieConsent from '../components/global/CookieConsent.astro';
 import { site } from '../config/site';
 import { organizationJsonLd, websiteJsonLd } from '../lib/seo';
 import { assetPath } from '../lib/paths';
+import { descricaoDaPagina, tituloDaPagina } from '../lib/meta.mjs';
 interface Props {
   title?: string;
   description?: string;
@@ -33,6 +34,8 @@ const {
   hideWhatsApp = false,
 } = Astro.props;
 
+const titulo = tituloDaPagina(title);
+const resumo = descricaoDaPagina(description);
 const origin = Astro.site ?? new URL(site.domain);
 const canonical = new URL(Astro.url.pathname, origin).href;
 const ogImage = new URL(image.startsWith('http') ? image : assetPath(image), origin).href;
@@ -48,8 +51,8 @@ const allLd = [...baseLd, ...pageLd];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
+    <title>{titulo}</title>
+    <meta name="description" content={resumo} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <meta name="theme-color" content="#f5f5f7" />
@@ -74,8 +77,8 @@ const allLd = [...baseLd, ...pageLd];
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={resumo} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="pt_BR" />
 

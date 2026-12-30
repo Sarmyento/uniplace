@@ -68,7 +68,7 @@ const blocos = capitulos.map((_, c) => {
     {
       fotos[0] && (
         <button type="button" class="ft" data-z="0" aria-label="Ampliar a foto principal">
-          <img src={fotos[0]} alt={i.title} fetchpriority="high" decoding="async" />
+          <img src={fotos[0]} alt={i.title} width="1600" height="1200" fetchpriority="high" decoding="async" />
         </button>
       )
     }
@@ -127,7 +127,7 @@ const blocos = capitulos.map((_, c) => {
         <div class="fotos">
           {blocos[k].map((f) => (
             <button type="button" class:list={['ft', f.forma]} data-z={f.n} aria-label={`Ampliar a foto ${f.n + 1}`}>
-              <img src={fotos[f.n]} alt="" loading="lazy" decoding="async" />
+              <img src={fotos[f.n]} alt="" width="1600" height="1200" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>
@@ -144,7 +144,7 @@ const blocos = capitulos.map((_, c) => {
     proximo && (
       <section class="proximo" data-proximo>
         <a href={sitePath(`/${proximo.slug}`)}>
-          {proximo.image && <img src={proximo.image} alt="" loading="lazy" decoding="async" />}
+          {proximo.image && <img src={proximo.image} alt="" width="1600" height="1200" loading="lazy" decoding="async" />}
           <span>Próximo imóvel</span>
           <strong>{nomeCurto(proximo)}</strong>
           <span>{proximo.price} · continue rolando ou toque para abrir</span>
@@ -155,7 +155,7 @@ const blocos = capitulos.map((_, c) => {
   }
 
   <dialog class="luz" aria-label="Foto ampliada">
-    <img alt="" />
+    <img alt="" width="1600" height="1200" />
     <button type="button" data-x aria-label="Fechar">×</button>
     <button type="button" data-a aria-label="Foto anterior">‹</button>
     <button type="button" data-d aria-label="Próxima foto">›</button>
