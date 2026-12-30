@@ -65,7 +65,7 @@ const allLd = [...baseLd, ...pageLd];
     <link rel="preload" as="font" type="font/woff2" href={dmSans400} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={dmSans500} crossorigin />
 
-    <script type="application/ld+json" set:html={JSON.stringify(allLd)} />
+    <script type="application/ld+json" set:html={JSON.stringify(allLd).replace(/</g, '\\u003c')} />
     <Tracking />
   </head>
   <body class={bodyClass || undefined}>

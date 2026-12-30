@@ -1,6 +1,7 @@
 /**
- * Busca feed XML de listings (P4 CRM) → public/data/listings.xml.
- * Sem LISTINGS_FEED_URL: copia listings-mock.xml se existir.
+ * Busca feed XML de listings (P4 CRM) → .cache/listings.xml (nunca é publicado).
+ * Sem LISTINGS_FEED_URL: usa data/listings-mock.xml só em desenvolvimento local;
+ * em CI/Pages o build falha, para não publicar imóveis de exemplo.
  *
  * Uso: node scripts/fetch-listings.mjs
  * Local: coloque LISTINGS_FEED_URL em `.env` (gitignored).
@@ -33,15 +34,24 @@ async function loadDotEnv() {
 
 await loadDotEnv();
 
-const destinationPath = resolve(process.cwd(), 'public/data/listings.xml');
-const mockPath = resolve(process.cwd(), 'public/data/listings-mock.xml');
+const destinationPath = resolve(process.cwd(), '.cache/listings.xml');
+const mockPath = resolve(process.cwd(), 'data/listings-mock.xml');
 const feedUrl = process.env.LISTINGS_FEED_URL?.trim();
 
 async function ensureOutputDir() {
   await mkdir(dirname(destinationPath), { recursive: true });
 }
 
+/** Cloudflare Pages define CF_PAGES=1. */
+const isCiOrPages =
+  process.env.CF_PAGES === '1' || process.env.CI === 'true' || process.env.GITHUB_ACTIONS === 'true';
+
 async function useMock(reason) {
+  if (isCiOrPages) {
+    console.error(`[listings] FATAL: ${reason}. Sem mock em CI/Pages.`);
+    process.exitCode = 1;
+    return;
+  }
   await ensureOutputDir();
   try {
     await access(mockPath);
@@ -50,7 +60,7 @@ async function useMock(reason) {
     return;
   }
   await copyFile(mockPath, destinationPath);
-  console.warn(`[listings] ${reason}. Using mock feed at public/data/listings-mock.xml.`);
+  console.warn(`[listings] ${reason}. Using mock feed at data/listings-mock.xml.`);
 }
 
 async function fetchRemoteFeed(url) {
@@ -64,9 +74,14 @@ async function fetchRemoteFeed(url) {
     throw new Error('Empty feed response');
   }
 
+  if (/source="mock-dev"/.test(xmlContent)) {
+    throw new Error('Remote feed looks like mock-dev; refusing to publish');
+  }
+
   await ensureOutputDir();
   await writeFile(destinationPath, xmlContent, 'utf8');
-  console.log('[listings] Feed fetched successfully to public/data/listings.xml.');
+  const count = (xmlContent.match(/<listing\b/g) || []).length;
+  console.log(`[listings] Feed fetched to .cache/listings.xml (${count} listings).`);
 }
 
 async function main() {

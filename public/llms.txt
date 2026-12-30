@@ -4,14 +4,14 @@
 
 ## Páginas principais
 
-- [Início](https://uniplace.com.br/)
-- [Imóveis à venda](https://uniplace.com.br/imoveis)
-- [Bairros](https://uniplace.com.br/bairros)
-- [Blog: guias para comprar e vender](https://uniplace.com.br/blog)
-- [Anunciar imóvel](https://uniplace.com.br/anunciar)
-- [Quero me associar](https://uniplace.com.br/associar)
-- [Sobre](https://uniplace.com.br/sobre)
-- [Contato](https://uniplace.com.br/contato)
+- [Início](https://uniplaceimoveis.com.br/)
+- [Imóveis à venda](https://uniplaceimoveis.com.br/imoveis)
+- [Bairros](https://uniplaceimoveis.com.br/bairros)
+- [Blog: guias para comprar e vender](https://uniplaceimoveis.com.br/blog)
+- [Anunciar imóvel](https://uniplaceimoveis.com.br/anunciar)
+- [Quero me associar](https://uniplaceimoveis.com.br/associar)
+- [Sobre](https://uniplaceimoveis.com.br/sobre)
+- [Contato](https://uniplaceimoveis.com.br/contato)
 
 ## Sobre
 

@@ -1,6 +1,9 @@
 // @ts-check
 import { defineConfig, memoryCache, logHandlers } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { copyFile, readdir } from 'node:fs/promises';
+import { basename, dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { astroStack } from './src/config/astro-stack.mjs';
 
 const previewSite = 'https://sarmyento.github.io/uniplace';
@@ -9,7 +12,7 @@ const isPreviewBuild = process.env.PUBLIC_DEPLOY_TARGET === 'github-pages';
 
 /** @type {string} */
 const siteUrl =
-  process.env.PUBLIC_SITE_URL ?? (isPreviewBuild ? previewSite : 'https://uniplace.com.br');
+  process.env.PUBLIC_SITE_URL ?? (isPreviewBuild ? previewSite : 'https://uniplaceimoveis.com.br');
 const base = process.env.PUBLIC_BASE_PATH ?? (isPreviewBuild ? previewBase : undefined);
 
 if (astroStack.cloudflare && astroStack.output === 'static') {
@@ -30,8 +33,25 @@ if (astroStack.output === 'server' && !astroStack.cloudflare) {
   );
 }
 
+/**
+ * Cada rota sai como `rota.html` e `rota/index.html`: a Cloudflare Pages responde 200
+ * com e sem barra, sem redirect.
+ */
+const bothUrlForms = {
+  name: 'both-url-forms',
+  hooks: {
+    'astro:build:done': async ({ dir }) => {
+      const dist = fileURLToPath(dir);
+      for (const file of await readdir(dist, { recursive: true })) {
+        if (basename(file) !== 'index.html' || dirname(file) === '.') continue;
+        await copyFile(join(dist, file), join(dist, `${dirname(file)}.html`));
+      }
+    },
+  },
+};
+
 /** @type {import('astro').AstroIntegration[]} */
-const integrations = [sitemap()];
+const integrations = [sitemap(), bothUrlForms];
 
 if (astroStack.mdx) {
   const { default: mdx } = await import('@astrojs/mdx');

@@ -1,0 +1,15 @@
+---
+/**
+ * Sem este arquivo a Cloudflare Pages trata o site como SPA e devolve a home
+ * com status 200 para qualquer URL inexistente (soft 404).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { assetPath } from '../lib/paths';
+---
+<BaseLayout title="Página não encontrada | Uniplace" description="A página que você procura não existe ou foi movida." noindex>
+  <section style="text-align:center; padding:6rem 1.5rem;">
+    <h1>Página não encontrada</h1>
+    <p>O endereço pode ter sido digitado errado ou o imóvel não está mais disponível.</p>
+    <p><a href={assetPath('/imoveis')}>Ver imóveis</a> · <a href={assetPath('/')}>Ir para o início</a></p>
+  </section>
+</BaseLayout>

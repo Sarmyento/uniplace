@@ -32,8 +32,8 @@ export interface Listing {
 }
 
 function readXml(): string {
-  const primary = resolve(process.cwd(), 'public/data/listings.xml');
-  const fallback = resolve(process.cwd(), 'public/data/listings-mock.xml');
+  const primary = resolve(process.cwd(), '.cache/listings.xml');
+  const fallback = resolve(process.cwd(), 'data/listings-mock.xml');
   const path = existsSync(primary) ? primary : fallback;
   return readFileSync(path, 'utf8');
 }

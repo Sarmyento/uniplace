@@ -7,5 +7,5 @@ dist/
 .DS_Store
 
 # P4: feed CRM e fotos otimizadas (gerados no prebuild)
-public/data/listings.xml
+.cache/
 public/images/listings/opt/

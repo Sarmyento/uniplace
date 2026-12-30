@@ -1,6 +1,6 @@
 /**
  * Baixa fotos remotas do feed XML (P4) e grava WebP + AVIF local (card + detail).
- * Reescreve URLs em public/data/listings.xml.
+ * Reescreve URLs em .cache/listings.xml.
  *
  * Uso: node scripts/optimize-listing-images.mjs
  *      npm run optimize:listings
@@ -12,7 +12,7 @@ import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 
 const root = resolve(process.cwd());
-const xmlPath = resolve(root, 'public/data/listings.xml');
+const xmlPath = resolve(root, '.cache/listings.xml');
 const outDir = resolve(root, 'public/images/listings/opt');
 
 const CARD_WIDTH = 800;

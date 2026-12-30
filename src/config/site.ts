@@ -5,7 +5,7 @@ export const site = {
   name: 'Uniplace Imóveis',
   tagline: 'Tudo em um só lugar.',
   taglineSecondary: 'Seu imóvel no lugar certo.',
-  domain: 'https://uniplace.com.br',
+  domain: 'https://uniplaceimoveis.com.br',
   locale: 'pt-BR',
   whatsapp: {
     number: '5531984064436',

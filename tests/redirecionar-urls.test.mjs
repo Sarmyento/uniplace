@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { antiga, raiz } from '../lib/redirecionar.js';
 
-const SITE = 'https://uniplace.com.br';
+const SITE = 'https://uniplaceimoveis.com.br';
 const URL_NOVA = 'venda-santa-lucia-apartamento-3-quartos-tes00001';
 
 function pedir(caminho, { status = 404, mapa = { tes00001: URL_NOVA, tes00002: URL_NOVA } } = {}) {

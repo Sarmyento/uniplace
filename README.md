@@ -27,5 +27,5 @@ npm run dev
 1. Confirmar WhatsApp Maria em `src/config/site.ts`
 2. Ligar `LISTINGS_FEED_URL` + fetch CRM
 3. Import blog Fase 1 (content collection)
-4. Provisionar GTM + `v1.uniplace.com.br`
+4. Provisionar GTM + `v1.uniplaceimoveis.com.br`
 5. Logos oficiais já em `public/brand/`
