@@ -1,0 +1,790 @@
+---
+import ListingCard from '../listings/ListingCard.astro';
+import { getListings } from '../../lib/listings';
+import { sitePath } from '../../lib/paths';
+
+const doFeed = getListings();
+/* Destaques do CRM primeiro; o resto na ordem do catálogo. */
+const todos = [...doFeed.filter((i) => i.featured), ...doFeed.filter((i) => !i.featured)];
+const primeiros = todos.slice(0, 16);
+
+/* Só o que o cartão e os filtros usam. Nada de endereço nem do campo interno de captação. */
+const dados = todos.map((i) => ({
+  href: sitePath(`/${i.slug}`),
+  type: i.type,
+  neighborhood: i.neighborhood,
+  city: i.city,
+  price: i.price,
+  priceValue: i.priceValue,
+  bedrooms: i.bedrooms,
+  area: i.area,
+  parking: i.parking,
+  image: i.image,
+  am: i.amenities,
+}));
+const json = JSON.stringify(dados).replace(/</g, '\\u003c');
+const amenidades = [...new Set(todos.flatMap((i) => i.amenities))]
+  .map((nome) => ({ nome, n: todos.filter((i) => i.amenities.includes(nome)).length }))
+  .sort((a, b) => b.n - a.n);
+
+const campos = [
+  { k: 'cidade', nome: 'Cidade', resumo: 'Todas', icone: 'M3 20V9h7v11M10 20V4h8v16M2 20h20M6 12h1M6 16h1M13 8h2M13 12h2M13 16h2' },
+  { k: 'bairro', nome: 'Bairro', resumo: 'Todos os bairros', icone: 'M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z' },
+  { k: 'tipo', nome: 'Tipo', resumo: 'Qualquer tipo', icone: 'M4 11l8-7 8 7M6 10v10h12V10' },
+  { k: 'quartos', nome: 'Quartos', resumo: 'Qualquer', icone: 'M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3H9v5' },
+  { k: 'valor', nome: 'Valor', resumo: 'Sem limite', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M15 9.5c-.6-1-1.7-1.3-3-1.3-1.6 0-2.8.7-2.8 1.9 0 2.8 5.8 1.4 5.8 4 0 1.2-1.3 1.9-3 1.9-1.4 0-2.6-.5-3.2-1.5' },
+];
+---
+
+<section class="vitrine" id="imoveis-home" data-vitrine>
+  <div class="lugar">
+    <div class="barra" data-barra role="search" aria-label="Filtrar imóveis">
+      {
+        campos.map((c) => (
+          <div class="campo">
+            <button type="button" class="fld" data-abre={c.k} aria-expanded="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d={c.icone} />
+              </svg>
+              <span>
+                <b>{c.nome}</b>
+                <small data-resumo={c.k}>{c.resumo}</small>
+              </span>
+            </button>
+            <div class:list={['pop', { valor: c.k === 'valor' }]} data-pop={c.k} hidden>
+              {c.k === 'valor' && (
+                <>
+                  <label>
+                    De
+                    <input data-de inputmode="numeric" autocomplete="off" placeholder="R$ 000.000" />
+                  </label>
+                  <label>
+                    Até
+                    <input data-ate inputmode="numeric" autocomplete="off" placeholder="R$ 000.000" />
+                  </label>
+                  <p data-erro role="alert" />
+                  <div class="pop__acoes">
+                    <button type="button" data-limpa-valor>
+                      Limpar
+                    </button>
+                    <button type="button" class="cheio" data-aplica-valor>
+                      Aplicar
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        ))
+      }
+      <button type="button" class="mais" data-mais>Mais filtros</button>
+    </div>
+  </div>
+
+  <div class="miolo">
+    <div class="topo">
+      <h2>Imóveis recomendados</h2>
+      <p data-conta aria-live="polite">{todos.length} imóveis</p>
+      <a href={sitePath('/imoveis')}>Ver todos</a>
+    </div>
+    <div class="grade" data-grade>
+      {primeiros.map((listing) => <ListingCard listing={listing} />)}
+    </div>
+    <p class="vazio" data-vazio hidden>Nenhum imóvel com esses filtros. Tente outro bairro ou um valor maior.</p>
+    <p class="carregando" data-carregando role="status"></p>
+    <div data-fim></div>
+  </div>
+
+  <div class="fundo" data-fundo hidden></div>
+  <aside class="gaveta" data-gaveta role="dialog" aria-modal="true" aria-label="Mais filtros" hidden>
+    <header>
+      <h2>Mais filtros</h2>
+      <button type="button" data-fecha aria-label="Fechar">×</button>
+    </header>
+    <div class="chips">
+      {
+        amenidades.map((a) => (
+          <button type="button" data-am={a.nome} aria-pressed="false">
+            {a.nome}
+            <small>{a.n}</small>
+          </button>
+        ))
+      }
+    </div>
+    <p class="nota">Itens do cadastro de cada imóvel. Confirme na visita.</p>
+    <footer>
+      <button type="button" data-limpa-am>Limpar</button>
+      <button type="button" class="cheio" data-ver></button>
+    </footer>
+  </aside>
+
+  <script type="application/json" data-dados set:html={json} />
+</section>
+
+<script>
+  import { ficha, nomeCurto } from '../../lib/cartao';
+
+  interface Item {
+    href: string;
+    type: string;
+    neighborhood: string;
+    city: string;
+    price: string;
+    priceValue: number;
+    bedrooms: number;
+    area: number;
+    parking: number;
+    image: string;
+    am: string[];
+  }
+
+  const raiz = document.querySelector<HTMLElement>('[data-vitrine]')!;
+  const um = <T extends Element = HTMLElement>(s: string) => raiz.querySelector(s) as unknown as T;
+  const varios = <T extends Element = HTMLElement>(s: string) => [...raiz.querySelectorAll(s)] as unknown as T[];
+  const todos: Item[] = JSON.parse(um('[data-dados]').textContent || '[]');
+  const grade = um('[data-grade]');
+  const barra = um('[data-barra]');
+  const gaveta = um('[data-gaveta]');
+  const fundo = um('[data-fundo]');
+
+  const filtro = { cidade: new Set<string>(), bairro: new Set<string>(), tipo: new Set<string>(), am: new Set<string>(), quartos: 0, de: 0, ate: 0 };
+  type Lista = 'cidade' | 'bairro' | 'tipo';
+  const MULTI: Record<Lista, { todos: string; resumo: string; varios: string; campo: 'city' | 'neighborhood' | 'type' }> = {
+    cidade: { todos: 'Todas as cidades', resumo: 'Todas', varios: 'cidades', campo: 'city' },
+    bairro: { todos: 'Todos os bairros', resumo: 'Todos os bairros', varios: 'bairros', campo: 'neighborhood' },
+    tipo: { todos: 'Qualquer tipo', resumo: 'Qualquer tipo', varios: 'tipos', campo: 'type' },
+  };
+
+  let achados = todos;
+  let mostra = 0;
+  const porTela = () => 4 * getComputedStyle(grade).gridTemplateColumns.split(' ').length;
+
+  function cartao(i: Item) {
+    const el = document.createElement('article');
+    el.className = 'cartao';
+    const a = el.appendChild(document.createElement('a'));
+    a.href = i.href;
+    if (i.image) {
+      const img = a.appendChild(document.createElement('img'));
+      Object.assign(img, { alt: '', loading: 'lazy', decoding: 'async', width: 406, height: 536, src: i.image });
+    }
+    const preco = a.appendChild(document.createElement('span'));
+    preco.className = 'cartao__preco';
+    preco.textContent = i.price;
+    const meta = a.appendChild(document.createElement('div'));
+    meta.className = 'cartao__meta';
+    meta.appendChild(document.createElement('h3')).textContent = nomeCurto(i);
+    if (i.city) meta.appendChild(document.createElement('p')).textContent = i.city;
+    meta.appendChild(document.createElement('p')).textContent = ficha(i);
+    return el;
+  }
+
+  const plural = (n: number) => `${n} ${n === 1 ? 'imóvel' : 'imóveis'}`;
+
+  function resumoMais() {
+    const n = filtro.am.size;
+    um('[data-mais]').textContent = 'Mais filtros' + (n ? ` (${n})` : '');
+    um('[data-ver]').textContent = `Ver ${plural(achados.length)}`;
+  }
+
+  function desenha() {
+    mostra = porTela();
+    grade.replaceChildren(...achados.slice(0, mostra).map(cartao));
+    um('[data-conta]').textContent = plural(achados.length);
+    um('[data-vazio]').hidden = achados.length > 0;
+    resumoMais();
+  }
+
+  function filtra() {
+    achados = todos.filter(
+      (i) =>
+        (!filtro.cidade.size || filtro.cidade.has(i.city)) &&
+        (!filtro.bairro.size || filtro.bairro.has(i.neighborhood)) &&
+        (!filtro.tipo.size || filtro.tipo.has(i.type)) &&
+        i.bedrooms >= filtro.quartos &&
+        [...filtro.am].every((a) => i.am.includes(a)) &&
+        (!filtro.de || i.priceValue >= filtro.de) &&
+        (!filtro.ate || (i.priceValue > 0 && i.priceValue <= filtro.ate)),
+    );
+    desenha();
+    /* com a barra fixa, a lista volta ao começo para o resultado aparecer */
+    if (barra.classList.contains('fixa')) {
+      const alvo = um('.miolo').getBoundingClientRect().top + scrollY - 190;
+      if (scrollY > alvo) scrollTo(0, alvo);
+    }
+  }
+
+  /* ---- listas ---- */
+  const ordena = (a: string[]) => [...new Set(a.filter(Boolean))].sort((x, y) => x.localeCompare(y, 'pt-BR'));
+  const opcoes = (k: Lista) =>
+    ordena(
+      (k === 'bairro' ? todos.filter((i) => !filtro.cidade.size || filtro.cidade.has(i.city)) : todos).map((i) => i[MULTI[k].campo]),
+    );
+
+  function opcao(k: string, valor: string, texto: string, marcado: boolean) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.k = k;
+    b.dataset.v = valor;
+    b.textContent = texto;
+    b.setAttribute('role', 'checkbox');
+    b.setAttribute('aria-checked', String(marcado));
+    return b;
+  }
+
+  function lista(k: Lista) {
+    const s = filtro[k];
+    um(`[data-pop="${k}"]`).replaceChildren(
+      opcao(k, '', MULTI[k].todos, !s.size),
+      ...opcoes(k).map((v) => opcao(k, v, v, s.has(v))),
+    );
+    um(`[data-resumo="${k}"]`).textContent = !s.size ? MULTI[k].resumo : s.size === 1 ? [...s][0] : `${s.size} ${MULTI[k].varios}`;
+  }
+  (Object.keys(MULTI) as Lista[]).forEach(lista);
+  um('[data-pop="quartos"]').replaceChildren(
+    ...[[0, 'Qualquer'], [2, '2 ou mais'], [3, '3 ou mais'], [4, '4 ou mais']].map(([v, r]) =>
+      opcao('quartos', String(v), String(r), v === 0),
+    ),
+  );
+
+  function fechaListas() {
+    varios('[data-pop]').forEach((p) => (p.hidden = true));
+    varios('[data-abre]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  }
+
+  /* ---- valor: De e Até, com máscara ---- */
+  const de = um<HTMLInputElement>('[data-de]');
+  const ate = um<HTMLInputElement>('[data-ate]');
+  const erro = um('[data-erro]');
+  const numero = (c: HTMLInputElement) => Number(c.value.replace(/\D/g, '').slice(0, 10));
+  const mascara = (v: number) => (v ? 'R$ ' + v.toLocaleString('pt-BR') : '');
+  const curto = (v: number) =>
+    v >= 1e6
+      ? `R$ ${(v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} mi`
+      : v >= 1e3
+        ? `R$ ${Math.round(v / 1e3).toLocaleString('pt-BR')} mil`
+        : mascara(v);
+  function confere() {
+    const ruim = numero(de) > 0 && numero(ate) > 0 && numero(ate) < numero(de);
+    erro.textContent = ruim ? 'O valor "até" não pode ser menor que o valor "de".' : '';
+    ate.setAttribute('aria-invalid', String(ruim));
+    return !ruim;
+  }
+  function aplicaValor() {
+    if (!confere()) return ate.focus();
+    filtro.de = numero(de);
+    filtro.ate = numero(ate);
+    um('[data-resumo="valor"]').textContent =
+      filtro.de && filtro.ate
+        ? `${curto(filtro.de)} a ${curto(filtro.ate)}`
+        : filtro.de
+          ? `De ${curto(filtro.de)}`
+          : filtro.ate
+            ? `Até ${curto(filtro.ate)}`
+            : 'Sem limite';
+    fechaListas();
+    filtra();
+  }
+  [de, ate].forEach((c) => {
+    c.addEventListener('input', () => {
+      c.value = mascara(numero(c));
+      erro.textContent = '';
+      ate.removeAttribute('aria-invalid');
+    });
+    c.addEventListener('blur', confere);
+    c.addEventListener('keydown', (e) => e.key === 'Enter' && aplicaValor());
+  });
+
+  barra.addEventListener('click', (e) => {
+    const alvo = e.target as HTMLElement;
+    const abre = alvo.closest<HTMLElement>('[data-abre]');
+    if (abre) {
+      const pop = um(`[data-pop="${abre.dataset.abre}"]`);
+      const fechado = pop.hidden;
+      fechaListas();
+      pop.hidden = !fechado;
+      abre.setAttribute('aria-expanded', String(fechado));
+      return;
+    }
+    if (alvo.closest('[data-aplica-valor]')) return aplicaValor();
+    if (alvo.closest('[data-limpa-valor]')) {
+      de.value = ate.value = '';
+      return aplicaValor();
+    }
+    const o = alvo.closest<HTMLElement>('[data-k]');
+    if (!o) return;
+    const { k, v = '' } = o.dataset;
+    if (k === 'quartos') {
+      filtro.quartos = Number(v);
+      um('[data-resumo="quartos"]').textContent = o.textContent;
+      varios('[data-k="quartos"]').forEach((b) => b.setAttribute('aria-checked', String(b === o)));
+      fechaListas();
+      return filtra();
+    }
+    /* seleção múltipla: a lista fica aberta */
+    const chave = k as Lista;
+    const s = filtro[chave];
+    if (!v) s.clear();
+    else if (!s.delete(v)) s.add(v);
+    lista(chave);
+    if (chave === 'cidade') {
+      const valem = new Set(opcoes('bairro'));
+      filtro.bairro.forEach((b) => valem.has(b) || filtro.bairro.delete(b));
+      lista('bairro');
+    }
+    filtra();
+    um(`[data-pop="${chave}"] [data-v="${CSS.escape(v)}"]`)?.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', (e) => {
+    /* a opção clicada pode ter sido redesenhada: usa o caminho do evento */
+    if (!e.composedPath().includes(barra)) fechaListas();
+  });
+
+  /* ---- Mais filtros ---- */
+  function abreGaveta(sim: boolean) {
+    gaveta.hidden = fundo.hidden = !sim;
+    document.body.style.overflow = sim ? 'hidden' : '';
+    if (sim) {
+      fechaListas();
+      um('[data-fecha]').focus({ preventScroll: true });
+    } else um('[data-mais]').focus({ preventScroll: true });
+  }
+  um('[data-mais]').addEventListener('click', () => abreGaveta(true));
+  fundo.addEventListener('click', () => abreGaveta(false));
+  um('[data-fecha]').addEventListener('click', () => abreGaveta(false));
+  um('[data-ver]').addEventListener('click', () => {
+    abreGaveta(false);
+    raiz.scrollIntoView({ behavior: 'smooth' });
+  });
+  varios('[data-am]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const n = b.dataset.am!;
+      if (!filtro.am.delete(n)) filtro.am.add(n);
+      b.setAttribute('aria-pressed', String(filtro.am.has(n)));
+      filtra();
+    }),
+  );
+  um('[data-limpa-am]').addEventListener('click', () => {
+    filtro.am.clear();
+    varios('[data-am]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+    filtra();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    fechaListas();
+    if (!gaveta.hidden) abreGaveta(false);
+  });
+
+  /* ---- barra fixa abaixo do menu ---- */
+  const lugar = um('.lugar');
+  function fixa() {
+    const topo = lugar.getBoundingClientRect().top;
+    const fim = um('[data-fim]').getBoundingClientRect().top;
+    const sim = topo <= 80 && fim > 220;
+    if (sim === barra.classList.contains('fixa')) return;
+    if (sim) lugar.style.height = `${lugar.offsetHeight}px`;
+    barra.classList.toggle('fixa', sim);
+    if (!sim) lugar.style.height = '';
+    fechaListas();
+  }
+  addEventListener('scroll', fixa, { passive: true });
+  addEventListener('resize', fixa);
+
+  /* ---- fim da lista na tela por 1 segundo: mais quatro linhas ---- */
+  const aviso = um('[data-carregando]');
+  let espera = 0;
+  let noFim = false;
+  function talvez() {
+    clearTimeout(espera);
+    aviso.textContent = '';
+    if (!noFim || !scrollY || !gaveta.hidden || mostra >= achados.length) return;
+    aviso.textContent = 'Carregando mais imóveis…';
+    espera = window.setTimeout(() => {
+      aviso.textContent = '';
+      const antes = mostra;
+      mostra += porTela();
+      grade.append(...achados.slice(antes, mostra).map(cartao));
+    }, 1000);
+  }
+  new IntersectionObserver(([e]) => {
+    noFim = e.isIntersecting;
+    talvez();
+  }, { rootMargin: '0px 0px 60px 0px' }).observe(um('[data-fim]'));
+
+  /* primeira tela: quatro linhas do tamanho da grade */
+  mostra = porTela();
+  while (grade.children.length > mostra) grade.lastElementChild!.remove();
+  if (grade.children.length < Math.min(mostra, achados.length)) grade.append(...achados.slice(grade.children.length, mostra).map(cartao));
+  resumoMais();
+  fixa();
+</script>
+
+<style>
+  .vitrine {
+    position: relative;
+    z-index: 6;
+    margin-top: -13vh;
+    scroll-margin-top: var(--header-height);
+  }
+  .lugar {
+    padding-inline: 20px;
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    width: min(1100px, 100%);
+    margin-inline: auto;
+    padding: 9px 14px 9px 9px;
+    border-radius: 26px;
+    background: var(--color-surface);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.18);
+  }
+  .barra.fixa {
+    position: fixed;
+    z-index: 50;
+    top: calc(var(--header-height) + 8px);
+    left: 50%;
+    translate: -50% 0;
+    width: min(1100px, 100% - 40px);
+    border-radius: 20px;
+    padding-block: 5px;
+  }
+  .campo {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  .fld {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 62px;
+    padding: 0 12px;
+    border-radius: 14px;
+    text-align: left;
+  }
+  .fld:hover,
+  .fld[aria-expanded='true'] {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  .fixa .fld {
+    min-height: 52px;
+  }
+  .fld svg {
+    flex: none;
+    width: 17px;
+    height: 17px;
+    fill: none;
+    stroke: var(--color-muted);
+    stroke-width: 1.6;
+  }
+  .fld span {
+    min-width: 0;
+  }
+  .fld b {
+    display: block;
+    font-weight: 500;
+    font-size: 1.1rem;
+  }
+  .fld small {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mais,
+  .cheio {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .mais {
+    flex: none;
+    height: 48px;
+    padding: 0 20px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+  }
+  .pop {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    min-width: 230px;
+    max-height: min(320px, 50vh);
+    overflow: auto;
+    padding: 10px;
+    border-radius: 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 24px 60px rgb(0 0 0 / 0.22);
+  }
+  .fixa .pop {
+    bottom: auto;
+    top: calc(100% + 10px);
+  }
+  .pop[hidden] {
+    display: none;
+  }
+  .campo:nth-child(n + 4) .pop {
+    left: auto;
+    right: 0;
+  }
+  .pop :global([data-k]) {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: none;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .pop :global([data-k]:hover) {
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  }
+  .pop :global([data-k])::before {
+    content: '';
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 15px;
+    height: 15px;
+    border-radius: 5px;
+    border: 1.5px solid var(--color-muted);
+    font-size: 11px;
+  }
+  .pop :global([data-k][aria-checked='true'])::before {
+    content: '✓';
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .pop.valor {
+    width: 280px;
+    max-height: none;
+    padding: 16px;
+    font-size: 0.85rem;
+  }
+  .valor label {
+    display: block;
+    color: var(--color-muted);
+    margin-bottom: 10px;
+  }
+  .valor input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--color-border);
+    background: none;
+    color: var(--color-ink);
+    font: inherit;
+    font-size: 1rem;
+  }
+  .valor input[aria-invalid='true'] {
+    border-color: #e5484d;
+  }
+  .valor p {
+    color: #d92d36;
+    font-size: 0.8rem;
+    margin: 0 0 8px;
+  }
+  .pop__acoes {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .pop__acoes button {
+    padding: 9px 16px;
+    border-radius: 99px;
+  }
+  .miolo {
+    width: min(1280px, 100% - 2.5rem);
+    margin: 2.2rem auto 0;
+    min-height: 100vh;
+  }
+  .topo {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .topo h2 {
+    margin: 0;
+  }
+  .topo p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+  }
+  .topo a {
+    margin-left: auto;
+  }
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(12px, 2vw, 28px);
+  }
+  .vazio {
+    color: var(--color-muted);
+    padding-block: 2rem;
+  }
+  .carregando {
+    text-align: center;
+    color: var(--color-muted);
+    min-height: 2rem;
+    padding-top: 1.2rem;
+    margin: 0;
+  }
+  .fundo {
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgb(0 0 0 / 0.45);
+  }
+  .gaveta {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    z-index: 111;
+    display: flex;
+    flex-direction: column;
+    width: min(420px, 100%);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    animation: entra 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .gaveta[hidden],
+  .fundo[hidden] {
+    display: none;
+  }
+  @keyframes entra {
+    from {
+      translate: 100% 0;
+    }
+  }
+  .gaveta header,
+  .gaveta footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+  }
+  .gaveta h2 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+  .gaveta header button {
+    width: 40px;
+    height: 40px;
+    font-size: 1.5rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 9px;
+    overflow: auto;
+    padding: 4px 22px 16px;
+  }
+  .chips button {
+    border: 1px solid var(--color-border);
+    border-radius: 99px;
+    padding: 9px 15px;
+    font-size: 0.9rem;
+  }
+  .chips button[aria-pressed='true'] {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .chips small {
+    opacity: 0.65;
+    margin-left: 6px;
+  }
+  .nota {
+    flex: 1;
+    padding: 0 22px;
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .gaveta footer {
+    border-top: 1px solid var(--color-border);
+  }
+  .gaveta footer button {
+    border-radius: 99px;
+    padding: 12px 18px;
+  }
+  @media (max-width: 1023px) {
+    .grade {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 759px) {
+    .barra {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 6px;
+    }
+    .barra.fixa {
+      width: calc(100% - 20px);
+      top: calc(var(--header-height) + 6px);
+    }
+    .campo {
+      position: static;
+    }
+    .fld {
+      min-height: 46px;
+      padding: 0 8px;
+    }
+    .fld svg {
+      display: none;
+    }
+    .fld b {
+      font-size: 0.85rem;
+    }
+    .fld small {
+      font-size: 0.7rem;
+    }
+    .mais {
+      height: 46px;
+      padding: 0 6px;
+      font-size: 0.82rem;
+      border-radius: 12px;
+    }
+    .pop,
+    .campo:nth-child(n + 4) .pop {
+      left: 8px;
+      right: 8px;
+      width: auto;
+    }
+  }
+  @media (max-width: 359px) {
+    .grade {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

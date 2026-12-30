@@ -1,10 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ListingDetail from '../components/listings/ListingDetail.astro';
-import RevealInit from '../components/sections/RevealInit.astro';
-import CTASection from '../components/sections/CTASection.astro';
-import { getListingBySlug, getListingSlugs } from '../lib/listings';
-import { waUrl } from '../config/site';
+import { getListings, getListingSlugs } from '../lib/listings';
 import { sitePath } from '../lib/paths';
 
 export function getStaticPaths() {
@@ -14,7 +11,13 @@ export function getStaticPaths() {
 }
 
 const { slug } = Astro.params;
-const listing = slug ? getListingBySlug(slug) : undefined;
+const todos = getListings();
+const indice = todos.findIndex((item) => item.slug === slug?.toLowerCase());
+const listing = todos[indice];
+
+/* Próximo do mesmo bairro, seguindo a ordem do catálogo; sem vizinho, o seguinte da lista. */
+const emFila = listing ? [...todos.slice(indice + 1), ...todos.slice(0, indice)] : [];
+const proximo = emFila.find((item) => item.neighborhood === listing?.neighborhood) ?? emFila[0];
 ---
 
 {
@@ -24,15 +27,14 @@ const listing = slug ? getListingBySlug(slug) : undefined;
       description={listing.description || `${listing.type} em ${listing.neighborhood}, ${listing.city}.`}
       image={listing.image || undefined}
       bodyClass="page-listing-detail"
+      overPhoto
+      hideWhatsApp
     >
-      <ListingDetail listing={listing} />
-      <CTASection
-        title="Quer visitar este imóvel?"
-        text="A Uniplace agenda com o corretor associado."
-        ctaLabel="WhatsApp"
-        ctaHref={waUrl(`Olá! Quero visitar o imóvel ${listing.title} (${listing.id}).`)}
+      <ListingDetail
+        listing={listing}
+        noBairro={todos.filter((item) => item.neighborhood === listing.neighborhood).length}
+        proximo={proximo}
       />
-      <RevealInit />
     </BaseLayout>
   ) : (
     <BaseLayout title="Imóvel | Uniplace" noindex={true}>
@@ -40,7 +42,7 @@ const listing = slug ? getListingBySlug(slug) : undefined;
         <div class="container">
           <h1>Imóvel não encontrado</h1>
           <p>
-            <a href={sitePath("/imoveis")}>Ver imóveis</a>
+            <a href={sitePath('/imoveis')}>Ver imóveis</a>
           </p>
         </div>
       </section>

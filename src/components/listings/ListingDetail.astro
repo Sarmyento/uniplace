@@ -1,652 +1,748 @@
 ---
-import type { Listing } from '../../lib/listings';
-import {
-  formatListingAddress,
-  getListingMapEmbedUrl,
-  getListingMapExternalUrl,
-} from '../../lib/listings';
+import { getListingMapEmbedUrl, getListingMapExternalUrl, type Listing } from '../../lib/listings';
+import { nomeCurto } from '../../lib/cartao';
 import { site } from '../../config/site';
+import { sitePath } from '../../lib/paths';
 
 interface Props {
   listing: Listing;
+  /** Quantos imóveis da Uniplace há no mesmo bairro, contando este. */
+  noBairro: number;
+  proximo?: Listing;
 }
 
-const { listing } = Astro.props;
-const addressLine = formatListingAddress(listing);
-const mapEmbedUrl = getListingMapEmbedUrl(listing);
-const mapExternalUrl = getListingMapExternalUrl(listing);
-const galleryImages = listing.images.length ? listing.images : listing.image ? [listing.image] : [];
-const mainSrc = galleryImages[0] ?? '';
-const defaultMessage = `Olá! Tenho interesse no imóvel ${listing.title} (cód. ${listing.id}).`;
-const waNumber = site.whatsapp.number;
+const { listing: i, noBairro, proximo } = Astro.props;
+const fotos = i.images.length ? i.images : i.image ? [i.image] : [];
+const um = (n: number, s: string, p: string) => `${n} ${n === 1 ? s : p}`;
+const nome = nomeCurto(i);
+const local = [i.neighborhood, i.city].filter(Boolean).join(', ');
 
-const specs = [
-  { icon: '/icons/3d/bed.webp', value: String(listing.bedrooms), label: 'quartos', show: true },
-  { icon: '/icons/3d/suite.webp', value: String(listing.suites), label: 'suítes', show: true },
-  { icon: '/icons/3d/area.webp', value: String(listing.area || '—'), label: 'm²', show: true },
-  { icon: '/icons/3d/garage.webp', value: String(listing.parking), label: 'vagas', show: true },
+type Dado = [string | number, string];
+const capitulos: { rotulo: string; titulo: string; texto?: string; dados?: Dado[]; lista?: string[]; mapa?: boolean }[] = [
+  {
+    rotulo: 'O imóvel',
+    titulo: i.area ? `${i.area} m² em ${i.neighborhood}` : nome,
+    texto: i.title,
+    dados: [
+      [i.price, 'valor'],
+      ...(i.condominioFee ? ([[i.condominioFee, 'condomínio']] as Dado[]) : []),
+      ...(i.iptuFee ? ([[i.iptuFee, 'IPTU']] as Dado[]) : []),
+      [i.id, 'código'],
+    ],
+  },
+  {
+    rotulo: 'Por dentro',
+    titulo: i.bedrooms ? um(i.bedrooms, 'quarto', 'quartos') + (i.suites ? `, ${um(i.suites, 'suíte', 'suítes')}` : '') : 'Planta e medidas',
+    texto: 'A planta em números.',
+    dados: ([
+      [i.bedrooms, 'quartos'],
+      [i.suites, 'suítes'],
+      [i.bathrooms, 'banheiros'],
+      [i.parking, 'vagas'],
+      [i.area, 'm²'],
+    ] as Dado[]).filter(([v]) => v),
+  },
+  ...(i.amenities.length ? [{ rotulo: 'Conforto e lazer', titulo: 'O que o imóvel oferece', lista: i.amenities }] : []),
+  {
+    rotulo: 'O bairro',
+    titulo: i.neighborhood || i.city,
+    texto: `${i.city}. ${noBairro === 1 ? 'Este é o único imóvel' : `São ${noBairro} imóveis`} da Uniplace neste bairro.`,
+    mapa: true,
+  },
 ];
-import { sitePath } from '../../lib/paths';
 
+/* As fotos depois da capa são divididas entre os capítulos, em ordem. */
+const resto = fotos.length - 1;
+const por = Math.floor(resto / capitulos.length);
+const sobra = resto % capitulos.length;
+let n = 1;
+const blocos = capitulos.map((_, c) => {
+  const qt = Math.max(0, por + (c < sobra ? 1 : 0));
+  if (!qt) return fotos.length ? [{ n: c % fotos.length, forma: 'alta' }] : [];
+  return Array.from({ length: qt }, (_, k) => ({ n: n++, forma: k === 0 ? 'alta' : k === qt - 1 && (qt - 1) % 2 ? 'larga' : '' }));
+});
 ---
 
-<article class="listing-detail">
-  <div class="container listing-detail__shell">
-    <div class="listing-detail__intro">
-      <header class="listing-detail__head reveal-left">
-        <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-        <p class="listing-detail__code">{listing.type} · Cód. {listing.id}</p>
-        <h1 class="listing-detail__title">{listing.title}</h1>
-      </header>
-      <p class="listing-detail__address reveal-left">{addressLine}</p>
-      <div class="listing-detail__spec-bar reveal-stagger" aria-label="Resumo do imóvel">
-        {
-          specs.map((spec) => (
-            <div class="listing-detail__spec-item">
-              <img class="listing-detail__spec-icon" src={spec.icon} alt="" width="56" height="56" loading="lazy" decoding="async" />
-              <span class="listing-detail__spec-value">{spec.value}</span>
-              <span class="listing-detail__spec-label">{spec.label}</span>
-            </div>
-          ))
-        }
+<article class="imovel" data-imovel data-whatsapp={site.whatsapp.number} data-nome={`${i.title} (cód. ${i.id})`}>
+  <header class="capa">
+    {
+      fotos[0] && (
+        <button type="button" class="ft" data-z="0" aria-label="Ampliar a foto principal">
+          <img src={fotos[0]} alt={i.title} fetchpriority="high" decoding="async" />
+        </button>
+      )
+    }
+    <div class="capa__texto">
+      <div>
+        <p><a href={sitePath('/imoveis')}>Imóveis</a> · {local}</p>
+        <h1>{nome}</h1>
+      </div>
+      <div class="placa">
+        <b>{i.price}</b>
+        <span>
+          {[i.area && `${i.area} m²`, i.bedrooms && um(i.bedrooms, 'quarto', 'quartos'), i.parking && um(i.parking, 'vaga', 'vagas')].filter(Boolean).join(' · ')}
+        </span>
       </div>
     </div>
+    <nav aria-label="Capítulos">
+      {capitulos.map((c, k) => <a href={`#cap${k}`}>{c.rotulo}</a>)}
+      <a href="#descricao">Descrição</a>
+    </nav>
+  </header>
 
-    <div class="listing-detail__body">
-      {
-        galleryImages.length > 0 && (
-          <div
-            class="listing-detail__gallery reveal-scale"
-            data-listing-gallery
-            data-gallery-count={galleryImages.length}
-          >
-            <figure class="listing-detail__featured">
-              <img
-                src={mainSrc}
-                alt={listing.title}
-                width="1400"
-                height="900"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-                data-gallery-main
-              />
-              {galleryImages.length > 1 && (
-                <>
-                  <button type="button" class="listing-detail__nav listing-detail__nav--prev" data-gallery-main-prev aria-label="Foto anterior">
-                    ‹
-                  </button>
-                  <button type="button" class="listing-detail__nav listing-detail__nav--next" data-gallery-main-next aria-label="Próxima foto">
-                    ›
-                  </button>
-                  <p class="listing-detail__counter" data-gallery-counter>
-                    1 / {galleryImages.length}
-                  </p>
-                </>
-              )}
-            </figure>
-
-            {galleryImages.length > 1 && (
-              <div class="listing-detail__thumbs" data-gallery-thumbs>
-                <div class="listing-detail__thumbs-track" data-gallery-track>
-                  {galleryImages.map((image, index) => (
-                    <button
-                      type="button"
-                      class:list={['listing-detail__thumb', { 'is-active': index === 0 }]}
-                      data-gallery-thumb
-                      data-index={index}
-                      data-src={image}
-                      aria-label={`Ver foto ${index + 1} de ${galleryImages.length}`}
-                      aria-current={index === 0 ? 'true' : undefined}
-                    >
-                      <img
-                        src={image}
-                        alt=""
-                        width="160"
-                        height="120"
-                        loading={index < 6 ? 'eager' : 'lazy'}
-                        decoding="async"
-                      />
-                    </button>
-                  ))}
+  {
+    capitulos.map((c, k) => (
+      <section class="capitulo" id={`cap${k}`}>
+        <div class="texto">
+          <p class="ordem">
+            {k + 1} de {capitulos.length} · {c.rotulo}
+          </p>
+          <h2>{c.titulo}</h2>
+          {c.texto && <p>{c.texto}</p>}
+          {c.dados && (
+            <div class="dados">
+              {c.dados.map(([valor, rotulo]) => (
+                <div>
+                  <b>{valor}</b>
+                  <span>{rotulo}</span>
                 </div>
-              </div>
-            )}
-          </div>
-        )
-      }
-
-      <section class="listing-detail__block reveal-up">
-        <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-        <h2>Descrição</h2>
-        <div class="listing-detail__description">
-          <p>{listing.description || 'Descrição em atualização. Fale conosco para mais detalhes.'}</p>
+              ))}
+            </div>
+          )}
+          {c.lista && (
+            <>
+              <ul>{c.lista.map((a) => <li>{a}</li>)}</ul>
+              <small>Conforme o cadastro do imóvel. Confirme na visita.</small>
+            </>
+          )}
+          {c.mapa && (
+            <div class="mapa" data-mapa={getListingMapEmbedUrl(i)}>
+              <button type="button">Ver o bairro no mapa</button>
+              <a href={getListingMapExternalUrl(i)} target="_blank" rel="noopener noreferrer">
+                Abrir no Google Maps
+              </a>
+            </div>
+          )}
+        </div>
+        <div class="fotos">
+          {blocos[k].map((f) => (
+            <button type="button" class:list={['ft', f.forma]} data-z={f.n} aria-label={`Ampliar a foto ${f.n + 1}`}>
+              <img src={fotos[f.n]} alt="" loading="lazy" decoding="async" />
+            </button>
+          ))}
         </div>
       </section>
-
-      {
-        listing.amenities.length > 0 && (
-          <section class="listing-detail__block reveal-up">
-            <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-            <h2>Comodidades</h2>
-            <ul class="listing-detail__amenities reveal-stagger">
-              {listing.amenities.map((amenity) => (
-                <li>{amenity}</li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-
-      {
-        listing.features.length > 0 && listing.amenities.length === 0 && (
-          <section class="listing-detail__block reveal-up">
-            <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-            <h2>Destaques</h2>
-            <ul class="listing-detail__amenities reveal-stagger">
-              {listing.features.map((feature) => (
-                <li>{feature}</li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
-
-      <section class="listing-detail__block reveal-up">
-        <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-        <h2>Localização</h2>
-        <p class="listing-detail__location-text">{addressLine}</p>
-        <div
-          class="listing-detail__map-facade"
-          data-map-facade
-          data-map-src={mapEmbedUrl}
-        >
-          <p>{addressLine}</p>
-          <button type="button" class="btn btn-primary btn-motion" data-map-load>
-            Carregar mapa
-          </button>
-          <a href={mapExternalUrl} target="_blank" rel="noopener noreferrer">
-            Abrir no Google Maps
-          </a>
-        </div>
-      </section>
-    </div>
-
-    <aside class="listing-detail__sidebar reveal-right">
-      <div class="listing-detail__lead-panel">
-        <span class="motion-line motion-line--wide" aria-hidden="true"></span>
-        <p class="listing-detail__lead-price">{listing.price}</p>
-        {listing.condominioFee && <p class="listing-detail__lead-fee">Condomínio: {listing.condominioFee}</p>}
-        {listing.iptuFee && <p class="listing-detail__lead-fee">IPTU: {listing.iptuFee}</p>}
-        <p class="listing-detail__lead-note">Agende visita pelo WhatsApp da Uniplace</p>
-
-        <form class="listing-detail__form" id="listing-lead-form" novalidate>
-          <div class="listing-detail__field">
-            <label for="lead-nome">Nome</label>
-            <input id="lead-nome" type="text" name="nome" required autocomplete="name" />
-          </div>
-          <div class="listing-detail__field">
-            <label for="lead-email">E-mail</label>
-            <input id="lead-email" type="email" name="email" required autocomplete="email" />
-          </div>
-          <div class="listing-detail__field">
-            <label for="lead-telefone">Telefone</label>
-            <input id="lead-telefone" type="tel" name="telefone" autocomplete="tel" />
-          </div>
-          <div class="listing-detail__field">
-            <label for="lead-msg">Mensagem</label>
-            <textarea id="lead-msg" name="msg" rows="5" required>{defaultMessage}</textarea>
-          </div>
-          <button class="btn btn-primary btn-motion listing-detail__submit" type="submit">
-            Enviar
-          </button>
-        </form>
-        <p class="listing-detail__privacy">
-          Ao informar seus dados, você concorda com a <a href={sitePath("/privacidade")}>política de privacidade</a>.
-        </p>
-      </div>
-    </aside>
-  </div>
-</article>
-
-<script define:vars={{ waNumber }}>
-  const form = document.getElementById('listing-lead-form');
-
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const data = new FormData(form);
-    const nome = String(data.get('nome') ?? '').trim();
-    const email = String(data.get('email') ?? '').trim();
-    const telefone = String(data.get('telefone') ?? '').trim();
-    const msg = String(data.get('msg') ?? '').trim();
-    const text = `${msg}\n\nNome: ${nome}\nE-mail: ${email}\nTelefone: ${telefone}`;
-    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
-  });
-
-  /* Galeria abvtek: foto grande + thumbs verticais + wheel scroll ao hover */
-  const galleryRoot = document.querySelector('[data-listing-gallery]');
-  if (galleryRoot) {
-    const mainImg = galleryRoot.querySelector('[data-gallery-main]');
-    const thumbs = [...galleryRoot.querySelectorAll('[data-gallery-thumb]')];
-    const counter = galleryRoot.querySelector('[data-gallery-counter]');
-    const mainPrevBtn = galleryRoot.querySelector('[data-gallery-main-prev]');
-    const mainNextBtn = galleryRoot.querySelector('[data-gallery-main-next]');
-    let currentIndex = 0;
-    let wheelLock = false;
-
-    const setActiveThumb = (index) => {
-      thumbs.forEach((thumb, thumbIndex) => {
-        const isActive = thumbIndex === index;
-        thumb.classList.toggle('is-active', isActive);
-        thumb.setAttribute('aria-current', isActive ? 'true' : 'false');
-      });
-    };
-
-    const goToIndex = (index) => {
-      if (!thumbs.length || !mainImg) return;
-      currentIndex = (index + thumbs.length) % thumbs.length;
-      const thumb = thumbs[currentIndex];
-      const src = thumb.getAttribute('data-src');
-      if (!src) return;
-      mainImg.classList.add('is-fading');
-      window.setTimeout(() => {
-        mainImg.src = src;
-        mainImg.classList.remove('is-fading');
-      }, 120);
-      setActiveThumb(currentIndex);
-      if (counter) counter.textContent = `${currentIndex + 1} / ${thumbs.length}`;
-      thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
-    };
-
-    thumbs.forEach((thumb, index) => {
-      thumb.addEventListener('click', () => goToIndex(index));
-      thumb.addEventListener('mouseenter', () => {
-        if (window.matchMedia('(pointer: fine)').matches) goToIndex(index);
-      });
-    });
-
-    mainPrevBtn?.addEventListener('click', () => goToIndex(currentIndex - 1));
-    mainNextBtn?.addEventListener('click', () => goToIndex(currentIndex + 1));
-
-    galleryRoot.addEventListener(
-      'wheel',
-      (event) => {
-        if (thumbs.length <= 1) return;
-        const delta = event.deltaY !== 0 ? event.deltaY : event.deltaX;
-        if (Math.abs(delta) < 6) return;
-        event.preventDefault();
-        if (wheelLock) return;
-        wheelLock = true;
-        goToIndex(currentIndex + (delta > 0 ? 1 : -1));
-        window.setTimeout(() => {
-          wheelLock = false;
-        }, 220);
-      },
-      { passive: false }
-    );
+    ))
   }
 
-  const mapFacade = document.querySelector('[data-map-facade]');
-  mapFacade?.querySelector('[data-map-load]')?.addEventListener('click', () => {
-    const src = mapFacade.getAttribute('data-map-src');
-    if (!src) return;
-    const iframe = document.createElement('iframe');
-    iframe.title = 'Mapa do imóvel';
-    iframe.src = src;
-    iframe.loading = 'lazy';
-    iframe.referrerPolicy = 'no-referrer-when-downgrade';
-    iframe.allowFullscreen = true;
-    iframe.setAttribute('width', '100%');
-    iframe.setAttribute('height', '100%');
-    iframe.style.border = '0';
-    mapFacade.replaceChildren(iframe);
-    mapFacade.classList.remove('listing-detail__map-facade');
-  });
+  <section class="descricao" id="descricao">
+    <h2>Descrição</h2>
+    <p>{i.description || 'Descrição em atualização. Fale conosco para mais detalhes.'}</p>
+  </section>
+
+  {
+    proximo && (
+      <section class="proximo" data-proximo>
+        <a href={sitePath(`/${proximo.slug}`)}>
+          {proximo.image && <img src={proximo.image} alt="" loading="lazy" decoding="async" />}
+          <span>Próximo imóvel</span>
+          <strong>{nomeCurto(proximo)}</strong>
+          <span>{proximo.price} · continue rolando ou toque para abrir</span>
+          <i />
+        </a>
+      </section>
+    )
+  }
+
+  <dialog class="luz" aria-label="Foto ampliada">
+    <img alt="" />
+    <button type="button" data-x aria-label="Fechar">×</button>
+    <button type="button" data-a aria-label="Foto anterior">‹</button>
+    <button type="button" data-d aria-label="Próxima foto">›</button>
+    <span></span>
+  </dialog>
+
+  <div class="cta">
+    <form hidden>
+      <label>Seu nome<input name="nome" autocomplete="name" /></label>
+      <label>Data da visita<input type="date" name="data" /></label>
+      <label>Período<select name="periodo"><option>Manhã</option><option>Tarde</option></select></label>
+      <button type="submit">Falar no WhatsApp</button>
+      <p>Ao enviar, você concorda com a <a href={sitePath('/privacidade')}>política de privacidade</a>.</p>
+    </form>
+    <button type="button" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3zM8 3v4M16 3v4M3 10h18" /></svg>
+      Agendar visita
+    </button>
+  </div>
+  <script type="application/json" data-fotos set:html={JSON.stringify(fotos).replace(/</g, '\\u003c')} />
+</article>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('[data-imovel]');
+  if (raiz) {
+    const um = <T extends Element = HTMLElement>(s: string) => raiz.querySelector(s) as unknown as T | null;
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fotos: string[] = JSON.parse(um('[data-fotos]')?.textContent || '[]');
+
+    /* foto em pé fica inteira sobre o próprio desfoque */
+    raiz.querySelectorAll<HTMLImageElement>('.ft img').forEach((img) => {
+      const ajusta = () => {
+        if (img.naturalHeight <= img.naturalWidth) return;
+        img.parentElement!.classList.add('pe');
+        img.parentElement!.style.setProperty('--f', `url("${img.currentSrc}")`);
+      };
+      if (img.complete) ajusta();
+      else img.addEventListener('load', ajusta);
+    });
+
+    /* revelação ao rolar; sem JavaScript tudo fica visível */
+    if (!calmo) {
+      raiz.classList.add('revela');
+      const olho = new IntersectionObserver(
+        (es) =>
+          es.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('visto');
+            olho.unobserve(e.target);
+          }),
+        { threshold: 0.12 },
+      );
+      raiz.querySelectorAll('.capitulo, .fotos .ft').forEach((el) => olho.observe(el));
+    }
+
+    /* foto ampliada */
+    const luz = um<HTMLDialogElement>('.luz')!;
+    let atual = 0;
+    const mostra = (n: number) => {
+      atual = (n + fotos.length) % fotos.length;
+      luz.querySelector('img')!.src = fotos[atual];
+      luz.querySelector('span')!.textContent = `${atual + 1} de ${fotos.length}`;
+    };
+    raiz.querySelectorAll<HTMLElement>('[data-z]').forEach((b) =>
+      b.addEventListener('click', () => {
+        mostra(Number(b.dataset.z));
+        luz.showModal();
+      }),
+    );
+    luz.addEventListener('click', (e) => {
+      const alvo = e.target as HTMLElement;
+      if (alvo.closest('[data-a]')) mostra(atual - 1);
+      else if (alvo.closest('[data-d]')) mostra(atual + 1);
+      else if (alvo.tagName !== 'IMG') luz.close();
+    });
+    luz.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') mostra(atual + 1);
+      if (e.key === 'ArrowLeft') mostra(atual - 1);
+    });
+
+    /* mapa do bairro, carregado só a pedido */
+    const mapa = um('[data-mapa]');
+    mapa?.querySelector('button')?.addEventListener('click', () => {
+      const quadro = document.createElement('iframe');
+      Object.assign(quadro, { title: 'Mapa do bairro', src: mapa.dataset.mapa, loading: 'lazy' });
+      mapa.replaceChildren(quadro);
+    });
+
+    /* próximo imóvel: parado no fim do bloco por um instante, abre; passando dele, chega o rodapé */
+    const proximo = um('[data-proximo]');
+    if (proximo && !calmo) {
+      let armado = false;
+      let espera = 0;
+      const rolou = () => {
+        const r = proximo.getBoundingClientRect();
+        const t = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+        proximo.querySelector<HTMLElement>('i')!.style.scale = `${t} 1`;
+        /* só vale quando a pessoa chega rolando, não ao voltar para a página */
+        if (r.top > 0) armado = true;
+        const noFim = armado && t > 0.97 && r.bottom > innerHeight - 40;
+        if (!noFim) {
+          clearTimeout(espera);
+          espera = 0;
+        } else if (!espera) {
+          espera = window.setTimeout(() => proximo.querySelector('a')!.click(), 1000);
+        }
+      };
+      addEventListener('scroll', rolou, { passive: true });
+      addEventListener('pagehide', () => clearTimeout(espera));
+      addEventListener('pageshow', () => {
+        armado = false;
+        espera = 0;
+      });
+    }
+
+    /* agendar visita pelo WhatsApp da Uniplace */
+    const form = um<HTMLFormElement>('.cta form')!;
+    const chama = um<HTMLButtonElement>('.cta > button')!;
+    chama.addEventListener('click', () => {
+      form.hidden = !form.hidden;
+      chama.setAttribute('aria-expanded', String(!form.hidden));
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d = new FormData(form);
+      const dia = String(d.get('data') || '').split('-').reverse().join('/');
+      const pessoa = String(d.get('nome') || '').trim();
+      const texto = [
+        `Olá! Quero visitar o imóvel ${raiz.dataset.nome}.`,
+        dia ? `Data: ${dia}, período da ${String(d.get('periodo')).toLowerCase()}.` : `Período: ${String(d.get('periodo')).toLowerCase()}.`,
+        pessoa ? `Meu nome é ${pessoa}.` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+      open(`https://wa.me/${raiz.dataset.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+    });
+  }
 </script>
 
 <style>
-  .listing-detail {
-    padding-top: calc(var(--header-height) + 1.5rem);
-    padding-bottom: 3rem;
-  }
-
-  .listing-detail__shell {
-    display: grid;
-    gap: 1.25rem;
-    align-items: start;
-  }
-
-  @media (min-width: 1024px) {
-    .listing-detail__shell {
-      grid-template-columns: minmax(0, 1fr) min(380px, 34%);
-      grid-template-rows: auto 1fr;
-      column-gap: 2rem;
-      row-gap: 1rem;
-    }
-
-    .listing-detail__intro {
-      grid-column: 1;
-      grid-row: 1;
-    }
-
-    .listing-detail__body {
-      grid-column: 1;
-      grid-row: 2;
-    }
-
-    .listing-detail__sidebar {
-      grid-column: 2;
-      grid-row: 1 / span 2;
-      position: sticky;
-      top: calc(var(--header-height) + 1rem);
-    }
-  }
-
-  .listing-detail__code {
-    font-size: var(--text-eyebrow);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    margin: 0.75rem 0 0.5rem;
-  }
-
-  .listing-detail__title {
-    font-size: clamp(1.75rem, 3.5vw, 2.6rem);
-    font-weight: 400;
-    margin: 0;
-    color: var(--color-ink);
-  }
-
-  .listing-detail__address {
-    margin: 0.5rem 0 0;
-    color: var(--color-muted);
-  }
-
-  .listing-detail__spec-bar {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    margin-top: 1rem;
-  }
-
-  @media (min-width: 640px) {
-    .listing-detail__spec-bar {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-
-  .listing-detail__spec-item {
-    display: grid;
-    justify-items: center;
-    gap: 0.2rem;
-    padding: 0.85rem 0.5rem;
-    text-align: center;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-  }
-
-  .listing-detail__spec-item img,
-  .listing-detail__spec-icon {
-    width: 3.25rem;
-    height: 3.25rem;
-    object-fit: contain;
-    background: transparent;
-  }
-
-  .listing-detail__spec-value {
+  .imovel h1,
+  .imovel h2,
+  .proximo strong {
     font-family: var(--font-heading);
-    font-size: 1.35rem;
-    color: var(--color-primary);
+    font-weight: 400;
   }
-
-  .listing-detail__spec-label {
-    font-size: var(--text-eyebrow);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--color-muted);
+  button {
+    font: inherit;
+    border: 0;
+    cursor: pointer;
   }
-
-  .listing-detail__body {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    min-width: 0;
-  }
-
-  /* Galeria abvtek: grande à esquerda + thumbs verticais à direita */
-  .listing-detail__gallery {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  @media (min-width: 768px) {
-    .listing-detail__gallery {
-      grid-template-columns: minmax(0, 1fr) 7.5rem;
-      align-items: stretch;
-      min-height: 28rem;
-    }
-  }
-
-  .listing-detail__featured {
+  .ft {
     position: relative;
-    margin: 0;
-    border-radius: var(--radius-lg);
+    display: block;
+    width: 100%;
+    padding: 0;
     overflow: hidden;
-    border: 1px solid var(--color-border);
-    background: var(--color-stone);
-    box-shadow: var(--shadow-soft);
+    aspect-ratio: 4 / 3;
+    background: #1a1a1c;
+    cursor: zoom-in;
   }
-
-  .listing-detail__featured img {
+  .ft img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
-    min-height: 16rem;
-    aspect-ratio: 16 / 10;
     object-fit: cover;
-    transition: opacity 160ms var(--ease-smooth);
   }
-
-  @media (min-width: 768px) {
-    .listing-detail__featured img {
-      aspect-ratio: auto;
-      min-height: 28rem;
-    }
-  }
-
-  .listing-detail__featured img.is-fading {
-    opacity: 0.35;
-  }
-
-  .listing-detail__nav {
+  .ft:global(.pe)::before {
+    content: '';
     position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 2.5rem;
-    height: 2.5rem;
-    border: none;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--color-neutral-900) 55%, transparent);
-    color: #fff;
-    font-size: 1.5rem;
-    cursor: pointer;
-    z-index: 2;
+    inset: -30px;
+    background: var(--f) center / cover;
+    filter: blur(24px) brightness(0.7);
+  }
+  .ft:global(.pe) img {
+    object-fit: contain;
   }
 
-  .listing-detail__nav--prev {
-    left: 0.65rem;
-  }
-  .listing-detail__nav--next {
-    right: 0.65rem;
-  }
-
-  .listing-detail__counter {
-    position: absolute;
-    right: 0.75rem;
-    bottom: 0.75rem;
-    margin: 0;
-    padding: 0.25rem 0.55rem;
-    border-radius: var(--radius-sm);
-    background: color-mix(in srgb, var(--color-neutral-900) 65%, transparent);
-    color: #fff;
-    font-size: var(--text-small);
-  }
-
-  .listing-detail__thumbs {
-    min-height: 0;
-  }
-
-  .listing-detail__thumbs-track {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding-bottom: 0.25rem;
-  }
-
-  @media (min-width: 768px) {
-    .listing-detail__thumbs {
-      max-height: 28rem;
-    }
-
-    .listing-detail__thumbs-track {
-      flex-direction: column;
-      overflow-x: hidden;
-      overflow-y: auto;
-      height: 100%;
-      max-height: 28rem;
-      padding: 0;
-      scroll-behavior: smooth;
-      scrollbar-width: thin;
-    }
-  }
-
-  .listing-detail__thumb {
-    flex: 0 0 auto;
-    width: 6.5rem;
-    padding: 0;
-    border: 2px solid transparent;
-    border-radius: var(--radius-sm);
-    background: none;
-    cursor: pointer;
-    opacity: 0.7;
+  .capa {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 560px;
     overflow: hidden;
-    transition:
-      opacity var(--motion-fast) var(--ease-smooth),
-      border-color var(--motion-fast) var(--ease-smooth);
+    background: #111;
+    color: #fff;
   }
-
-  @media (min-width: 768px) {
-    .listing-detail__thumb {
-      width: 100%;
+  .capa > .ft {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
+    view-transition-name: capa;
+  }
+  .capa > .ft img {
+    animation: respira 16s ease-out both;
+  }
+  @keyframes respira {
+    from {
+      scale: 1.1;
     }
   }
-
-  .listing-detail__thumb:hover,
-  .listing-detail__thumb.is-active {
-    opacity: 1;
-    border-color: var(--color-primary);
+  .capa::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgb(0 0 0 / 0.5), transparent 28%, transparent 45%, rgb(0 0 0 / 0.75));
+    pointer-events: none;
   }
-
-  .listing-detail__thumb img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-
-  .listing-detail__block h2 {
-    margin: 0.65rem 0 0.75rem;
-    font-size: 1.5rem;
-  }
-
-  .listing-detail__description p {
-    white-space: pre-line;
-    line-height: 1.7;
-  }
-
-  .listing-detail__amenities {
+  .capa__texto {
+    position: absolute;
+    z-index: 1;
+    left: clamp(18px, 5vw, 80px);
+    right: clamp(18px, 5vw, 80px);
+    bottom: clamp(100px, 13vh, 130px);
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
-    list-style: none;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+    pointer-events: none;
+  }
+  .capa__texto a {
+    color: inherit;
+    pointer-events: auto;
+  }
+  .capa h1 {
+    color: #fff;
+    font-size: clamp(2.5rem, 7vw, 6.5rem);
+    line-height: 1;
+    max-width: 11em;
     margin: 0;
-    padding: 0;
+  }
+  .placa {
+    border: 1px solid rgb(255 255 255 / 0.3);
+    background: rgb(20 20 22 / 0.4);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-radius: 20px;
+    padding: 18px 24px;
+  }
+  .placa b {
+    display: block;
+    font-size: 1.9rem;
+    font-weight: 600;
+  }
+  .placa span {
+    font-size: 0.85rem;
+  }
+  .capa nav {
+    position: absolute;
+    z-index: 1;
+    left: clamp(18px, 5vw, 80px);
+    bottom: 34px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-width: calc(100% - 270px);
+  }
+  .capa nav a {
+    border: 1px solid rgb(255 255 255 / 0.4);
+    border-radius: 99px;
+    padding: 8px 15px;
+    font-size: 0.85rem;
+    color: #fff;
+    text-decoration: none;
+    backdrop-filter: blur(10px);
+  }
+  .capa nav a:hover {
+    background: #fff;
+    color: #111;
   }
 
-  .listing-detail__amenities li {
-    padding: 0.4rem 0.7rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+  .capitulo {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .texto {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: safe center;
+    padding: 96px clamp(20px, 5vw, 80px);
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .capitulo:nth-of-type(even) .texto {
+    order: 2;
     background: var(--color-surface);
-    font-size: var(--text-small);
   }
-
-  .listing-detail__map-facade {
+  .ordem,
+  .texto small {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .texto h2 {
+    font-size: clamp(1.9rem, 4vw, 3.8rem);
+    line-height: 1.05;
+    margin: 0 0 20px;
+  }
+  .texto p {
+    max-width: 420px;
+    color: var(--color-muted);
+    line-height: 1.6;
+  }
+  .dados {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px clamp(18px, 3vw, 44px);
+    margin-top: 24px;
+  }
+  .dados b {
+    display: block;
+    font-size: clamp(1.4rem, 2.6vw, 2.5rem);
+    font-weight: 600;
+  }
+  .dados span {
+    font-size: 0.8rem;
+    color: var(--color-muted);
+  }
+  .texto ul {
+    list-style: none;
     display: grid;
-    gap: 0.75rem;
-    place-items: start;
-    min-height: 14rem;
-    padding: 1.25rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-stone);
-  }
-
-  .listing-detail__map-facade:not(.listing-detail__map-facade) {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 18px;
+    margin: 8px 0 14px;
     padding: 0;
-    min-height: 18rem;
+    max-width: 440px;
   }
-
-  .listing-detail__lead-panel {
-    padding: 1.25rem;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-soft);
+  .texto li {
+    border-bottom: 1px solid var(--color-border);
+    padding: 8px 0;
+    font-size: 0.9rem;
   }
-
-  .listing-detail__lead-price {
-    font-family: var(--font-heading);
-    font-size: 1.75rem;
-    color: var(--color-primary);
-    margin: 0.75rem 0 0.35rem;
+  .mapa {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-top: 24px;
   }
-
-  .listing-detail__lead-fee,
-  .listing-detail__lead-note,
-  .listing-detail__privacy {
-    font-size: var(--text-small);
-    color: var(--color-neutral-500);
+  .mapa button {
+    border-radius: 99px;
+    padding: 11px 20px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
   }
-
-  .listing-detail__form {
-    display: grid;
-    gap: 0.75rem;
-    margin: 1rem 0;
-  }
-
-  .listing-detail__field {
-    display: grid;
-    gap: 0.3rem;
-  }
-
-  .listing-detail__field label {
-    font-size: var(--text-small);
-    font-weight: 500;
-  }
-
-  .listing-detail__field input,
-  .listing-detail__field textarea {
-    font: inherit;
-    padding: 0.55rem 0.65rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    background: var(--color-background);
-  }
-
-  .listing-detail__submit {
+  .mapa :global(iframe) {
     width: 100%;
+    height: 260px;
+    border: 0;
+    border-radius: 16px;
+  }
+  .fotos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+    gap: 6px;
+    padding: 6px;
+  }
+  .ft.alta {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    height: calc(100vh - 12px);
+  }
+  .ft.larga {
+    grid-column: 1 / -1;
+  }
+  .revela .fotos .ft {
+    clip-path: inset(12% 6% round 14px);
+    transition: clip-path 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .revela .fotos .ft:global(.visto) {
+    clip-path: inset(0 round 6px);
+  }
+  .revela .texto > * {
+    translate: 0 34px;
+    opacity: 0;
+    transition:
+      translate 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.9s;
+  }
+  .revela .capitulo:global(.visto) .texto > * {
+    translate: 0 0;
+    opacity: 1;
+  }
+
+  .descricao {
+    width: min(70ch, 100% - 2.5rem);
+    margin-inline: auto;
+    padding-block: 90px;
+  }
+  .descricao p {
+    white-space: pre-line;
+    line-height: 1.75;
+  }
+
+  .proximo {
+    height: 160vh;
+  }
+  .proximo a {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 20px;
+    background: #111;
+    color: #fff;
+    text-align: center;
+    text-decoration: none;
+  }
+  .proximo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.5;
+  }
+  .proximo span,
+  .proximo strong,
+  .proximo i {
+    position: relative;
+  }
+  .proximo strong {
+    font-size: clamp(2.1rem, 5.5vw, 5rem);
+    line-height: 1.05;
+  }
+  .proximo i {
+    width: min(280px, 60vw);
+    height: 3px;
+    background: #fff;
+    scale: 0 1;
+    transform-origin: left;
+  }
+
+  .cta {
+    position: fixed;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(18px, env(safe-area-inset-bottom));
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .cta > button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 54px;
+    padding: 0 24px;
+    border-radius: 99px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgb(0 0 0 / 0.35);
+  }
+  .cta svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+  }
+  .cta form {
+    display: grid;
+    gap: 10px;
+    width: min(300px, 100vw - 36px);
+    max-height: calc(100svh - 110px);
+    overflow: auto;
+    padding: 16px;
+    border-radius: 18px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.3);
+  }
+  .cta form[hidden] {
+    display: none;
+  }
+  .cta label {
+    display: grid;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: var(--color-muted);
+  }
+  .cta input,
+  .cta select {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  .cta form button {
+    height: 42px;
+    border-radius: 99px;
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+    font-weight: 600;
+  }
+  .cta form p {
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--color-muted);
+  }
+
+  .luz {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    padding: 0;
+    background: rgb(8 8 10 / 0.96);
+    color: #fff;
+  }
+  .luz[open] {
+    display: grid;
+    place-items: center;
+  }
+  .luz img {
+    max-width: 92vw;
+    max-height: 84vh;
+    object-fit: contain;
+  }
+  .luz button {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.16);
+    color: #fff;
+    font-size: 1.5rem;
+  }
+  .luz [data-x] {
+    top: 18px;
+    right: 18px;
+  }
+  .luz [data-a] {
+    left: 14px;
+  }
+  .luz [data-d] {
+    right: 14px;
+  }
+  .luz span {
+    position: absolute;
+    bottom: 20px;
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 900px) {
+    .capitulo {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .texto {
+      position: static;
+      height: auto;
+      padding: 54px 20px 34px;
+      overflow: visible;
+    }
+    .capitulo:nth-of-type(even) .texto {
+      order: 0;
+    }
+    .ft.alta {
+      height: 64svh;
+    }
+    .capa nav {
+      display: none;
+    }
+    .capa__texto {
+      bottom: 104px;
+    }
   }
 </style>

@@ -1,30 +1,32 @@
-/* Uniplace · tokens (base Zutra, tipografia mais suave) */
+/* Uniplace · tokens (identidade D14 e D17, 2026-12) */
 :root {
-  --color-primary: #C87A5E;
-  --color-primary-light: #D99B85;
-  --color-primary-dark: #A3634D;
-  --color-secondary: #8A9A86;
-  --color-secondary-light: #A4B1A1;
-  --color-secondary-dark: #6F7F6B;
-  --color-accent: #D9A05B;
-  --color-accent-light: #E3B680;
-  --color-accent-dark: #B88243;
-  --color-background: #FDFBF7;
-  --color-surface: #FFFFFF;
-  --color-stone: #F5F2ED;
-  --color-border: #E5E0D8;
-  /* Tipografia suave (Zutra: main #2D2D2D, mas body/UI menos duros) */
-  --color-ink: #3F3B37;
-  --color-ink-soft: #5C564F;
-  --color-muted: #8A847C;
-  --color-neutral-900: #3F3B37;
-  --color-neutral-100: #FDFBF7;
-  --color-neutral-500: #8A847C;
+  color-scheme: light;
+  /* Claro: branco e azul. Escuro: preto e turquesa. */
+  --color-primary: #0071e3;
+  --color-primary-light: #3b93ea;
+  --color-primary-dark: #005bb8;
+  --color-on-primary: #ffffff;
+  --color-secondary: #1d1d1f;
+  --color-secondary-light: #6e6e73;
+  --color-secondary-dark: #000000;
+  --color-accent: #0071e3;
+  --color-accent-light: #3b93ea;
+  --color-accent-dark: #005bb8;
+  --color-background: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-stone: #ececef;
+  --color-border: #dcdce1;
+  --color-ink: #1d1d1f;
+  --color-ink-soft: #3a3a3f;
+  --color-muted: #67676c;
+  --color-neutral-900: #1d1d1f;
+  --color-neutral-100: #f5f5f7;
+  --color-neutral-500: #67676c;
   --color-success: #22C55E;
   --color-warning: #FBBF24;
   --color-danger: #B23A2E;
-  --font-heading: "DM Serif Display", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
+  --font-heading: "Gilda Display", Georgia, serif;
+  --font-body: "Outfit", system-ui, sans-serif;
   --text-h1: clamp(2.35rem, 5vw, 3.75rem);
   --text-h2: clamp(1.75rem, 3.5vw, 2.5rem);
   --text-h3: 1.35rem;
@@ -38,10 +40,30 @@
   --space-4: calc(var(--space-base) * 4);
   --space-6: calc(var(--space-base) * 6);
   --space-8: calc(var(--space-base) * 8);
-  --radius-sm: 4px;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
   --shadow-soft: 0 4px 24px rgb(63 59 55 / 0.07);
   --transition-base: 0.25s ease;
+}
+
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --color-primary: #2fb0ae;
+  --color-primary-light: #5cc5c3;
+  --color-primary-dark: #238d8b;
+  --color-on-primary: #000000;
+  --color-secondary: #ffffff;
+  --color-accent: #2fb0ae;
+  --color-background: #252223;
+  --color-surface: #000000;
+  --color-stone: #1a1819;
+  --color-border: #444041;
+  --color-ink: #ffffff;
+  --color-ink-soft: #e3e1e2;
+  --color-muted: #b9b7b8;
+  --color-neutral-500: #b9b7b8;
+  --color-neutral-900: #000000;
+  --color-neutral-100: #f5f5f7;
 }

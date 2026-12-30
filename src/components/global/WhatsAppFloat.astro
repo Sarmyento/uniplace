@@ -39,6 +39,11 @@ const url = `https://wa.me/${site.whatsapp.number}?text=${encodeURIComponent(sit
     transition: transform var(--transition-base);
   }
 
+  :global(.na-abertura) .wa-float {
+    opacity: 0;
+    visibility: hidden;
+  }
+
   .wa-float:hover {
     transform: scale(1.05);
   }

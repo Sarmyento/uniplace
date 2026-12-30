@@ -142,7 +142,8 @@ export function formatPrice(value: number): string {
 }
 
 export function formatListingAddress(listing: Listing): string {
-  const parts = [listing.street, listing.neighborhood, listing.city].filter(Boolean);
+  /* O endereço público para no bairro (redesenho 2026-12). */
+  const parts = [listing.neighborhood, listing.city, listing.state].filter(Boolean);
   return parts.join(', ');
 }
 

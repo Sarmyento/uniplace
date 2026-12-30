@@ -1,0 +1,361 @@
+---
+import { getListings } from '../../lib/listings';
+import { assetPath } from '../../lib/paths';
+
+const todos = getListings();
+const foto = (id: string, n: number, reserva: number) =>
+  todos.find((i) => i.id === id)?.images[n] ?? todos.filter((i) => i.image)[reserva]?.image ?? '';
+
+/* Cenas provisórias, até o prédio gerado com transição de dia e noite. */
+const cenas = [
+  { titulo: ['BEM-VINDO A BH'], h: 'Descubra BH', p: 'Imóveis em BH, Nova Lima e Contagem, com corretores associados.', foto: foto('TES00002', 4, 0), pos: 'center 58%' },
+  { titulo: ['ENCONTRE SEU LUGAR'], h: 'Onde morar', p: 'Vista, luz e espaço. Veja por dentro antes de visitar.', foto: foto('TES00005', 0, 1), pos: 'center 55%' },
+  { titulo: ['EXPLORE', 'OS BAIRROS'], h: 'Onde você quer viver', p: 'Escolha o bairro na busca e compare.', foto: foto('ROB00012', 1, 2), pos: 'center 45%' },
+];
+const nuvens = `url('${assetPath('/images/hero/nuvens.jpg')}')`;
+---
+
+<section class="abertura" data-abertura>
+  <h1 class="sr-only">Uniplace: imóveis à venda em Belo Horizonte, Nova Lima e Contagem</h1>
+  <div class="cenas">
+    {
+      cenas.map((c, i) => (
+        <div class:list={['cena', { viva: i === 0 }]} data-cena data-h={c.h} data-p={c.p}>
+          <img
+            src={c.foto}
+            alt=""
+            style={`object-position:${c.pos}`}
+            fetchpriority={i === 0 ? 'high' : 'low'}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            decoding="async"
+          />
+          <div class="veu" />
+          <p class="titulo" aria-hidden="true">
+            {c.titulo.map((linha) => (
+              <span class="linha">
+                {linha.split(' ').map((palavra) => (
+                  <span class="w">
+                    <span>{palavra}</span>
+                  </span>
+                ))}
+              </span>
+            ))}
+          </p>
+        </div>
+      ))
+    }
+  </div>
+  <div class="nuvens" style={`background-image:${nuvens}`}></div>
+  <div class="esfuma"></div>
+  <div class="trilho">
+    <div class="anel a1"></div>
+    <div class="anel a2"></div>
+    {
+      cenas.map((c, i) => (
+        <button type="button" class="mini" data-mini={i} aria-label={`Ver a cena ${i + 1}`} style={`background-image:url('${c.foto}')`} />
+      ))
+    }
+    <div class="legenda">
+      <h2>{cenas[0].h}</h2>
+      <p>{cenas[0].p}</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const abertura = document.querySelector<HTMLElement>('[data-abertura]')!;
+  const cenas = [...abertura.querySelectorAll<HTMLElement>('[data-cena]')];
+  const minis = [...abertura.querySelectorAll<HTMLButtonElement>('[data-mini]')];
+  const legenda = abertura.querySelector<HTMLElement>('.legenda')!;
+  const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let atual = 0;
+  let relogio = 0;
+  let visivel = true;
+
+  function trilho(n: number) {
+    const W = abertura.clientWidth;
+    const H = abertura.clientHeight;
+    const grande = Math.max(96, Math.min(W * 0.113, 190));
+    const pequeno = Math.max(46, Math.min(W * 0.054, 92));
+    const cx = W < 640 ? W - 44 : W * 0.855;
+    let y = W < 640 ? 250 : 74 + H * 0.19;
+    let cy = 0;
+    minis.forEach((m, i) => {
+      const d = i === n ? grande : pequeno;
+      Object.assign(m.style, { width: `${d}px`, height: `${d}px`, left: `${cx - d / 2}px`, top: `${y}px` });
+      m.classList.toggle('on', i === n);
+      if (i === n) cy = y + d / 2;
+      y += d + Math.max(8, W * 0.009);
+    });
+    [grande * 0.5 + W * 0.05, grande * 0.5 + W * 0.108].forEach((r, i) => {
+      const anel = abertura.querySelector<HTMLElement>(`.a${i + 1}`)!;
+      Object.assign(anel.style, { width: `${2 * r}px`, height: `${2 * r}px`, left: `${cx - r}px`, top: `${cy - r}px` });
+    });
+    legenda.style.right = `${W - (cx - grande / 2) + Math.max(20, W * 0.03)}px`;
+    legenda.style.top = `${cy - 34}px`;
+  }
+
+  function agenda() {
+    clearTimeout(relogio);
+    if (!parado && visivel) relogio = window.setTimeout(() => vai((atual + 1) % cenas.length), 5200);
+  }
+
+  function vai(n: number) {
+    if (n === atual) return;
+    cenas.forEach((c, i) => {
+      c.classList.toggle('viva', i === n);
+      c.classList.toggle('saindo', i === atual);
+    });
+    atual = n;
+    legenda.classList.remove('mostra');
+    window.setTimeout(() => {
+      legenda.querySelector('h2')!.textContent = cenas[n].dataset.h ?? '';
+      legenda.querySelector('p')!.textContent = cenas[n].dataset.p ?? '';
+      legenda.classList.add('mostra');
+    }, 450);
+    trilho(n);
+    agenda();
+  }
+
+  minis.forEach((m) => m.addEventListener('click', () => vai(Number(m.dataset.mini))));
+  addEventListener('resize', () => trilho(atual));
+  trilho(0);
+  requestAnimationFrame(() => {
+    abertura.classList.add('pronta');
+    legenda.classList.add('mostra');
+  });
+  new IntersectionObserver(([e]) => {
+    visivel = e.isIntersecting;
+    agenda();
+  }).observe(abertura);
+
+  if (!parado) {
+    addEventListener(
+      'scroll',
+      () => {
+        const y = scrollY;
+        if (y > abertura.offsetHeight) return;
+        abertura.querySelector<HTMLElement>('.cenas')!.style.translate = `0 ${y * 0.42}px`;
+        abertura.querySelector<HTMLElement>('.nuvens')!.style.translate = `0 ${-y * 0.3}px`;
+        abertura.querySelector<HTMLElement>('.trilho')!.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.5)));
+      },
+      { passive: true },
+    );
+    addEventListener('pointermove', (e) => {
+      abertura.style.setProperty('--px', String((e.clientX / innerWidth - 0.5) * 2));
+      abertura.style.setProperty('--py', String((e.clientY / innerHeight - 0.5) * 2));
+    });
+  }
+</script>
+
+<style>
+  .abertura {
+    position: relative;
+    height: 100vh;
+    min-height: 640px;
+    overflow: hidden;
+    background: #111;
+    color: #fff;
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .cenas,
+  .cena,
+  .veu {
+    position: absolute;
+    inset: 0;
+  }
+  .cena {
+    visibility: hidden;
+    overflow: hidden;
+  }
+  .cena.saindo {
+    visibility: visible;
+    z-index: 1;
+  }
+  .cena.viva {
+    visibility: visible;
+    z-index: 2;
+    animation: abre 1.25s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+  @keyframes abre {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .cena img {
+    position: absolute;
+    inset: -2%;
+    width: 104%;
+    height: 104%;
+    object-fit: cover;
+    translate: calc(var(--px, 0) * -0.6%) calc(var(--py, 0) * -0.5%);
+  }
+  .cena.viva img {
+    animation: aproxima 12s ease-out forwards;
+  }
+  @keyframes aproxima {
+    to {
+      scale: 1.05;
+    }
+  }
+  .veu {
+    background: linear-gradient(rgb(0 0 0 / 0.45), rgb(0 0 0 / 0.08) 30%, rgb(0 0 0 / 0) 55%);
+  }
+  .titulo {
+    position: absolute;
+    left: 2.6vw;
+    top: calc(var(--header-height) + 3vh);
+    margin: 0;
+    font-weight: 700;
+    font-size: 8.25vw;
+    line-height: 0.92;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .linha {
+    display: block;
+  }
+  .w {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.04em;
+    margin-right: 0.22em;
+  }
+  .w span {
+    display: inline-block;
+    background: linear-gradient(rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.84) 40%, rgb(255 255 255 / 0.25));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    transform: translateY(105%);
+    transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+  }
+  .pronta .viva .w span {
+    transform: none;
+  }
+  .nuvens {
+    position: absolute;
+    left: -4%;
+    right: -4%;
+    bottom: -8%;
+    height: 70%;
+    z-index: 3;
+    background-size: cover;
+    background-position: center bottom;
+    mix-blend-mode: screen;
+    opacity: 0.45;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 40%);
+    mask-image: linear-gradient(transparent, #000 40%);
+    animation: deriva 28s ease-in-out infinite alternate;
+  }
+  @keyframes deriva {
+    from {
+      transform: translateX(-2.5%);
+    }
+    to {
+      transform: translateX(2.5%);
+    }
+  }
+  .esfuma {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 42%;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(
+      transparent,
+      color-mix(in srgb, var(--color-background) 45%, transparent) 45%,
+      color-mix(in srgb, var(--color-background) 92%, transparent) 82%,
+      var(--color-background)
+    );
+  }
+  .trilho {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .anel,
+  .mini,
+  .legenda {
+    position: absolute;
+    border-radius: 50%;
+    transition:
+      top 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+      left 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+      width 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+      height 0.9s cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 0.5s,
+      scale 0.3s;
+  }
+  .anel {
+    border: 1.6px solid rgb(255 255 255 / 0.45);
+  }
+  .mini {
+    border: 3px solid rgb(255 255 255 / 0.92);
+    background-size: cover;
+    background-position: center;
+    box-shadow: 0 10px 26px rgb(0 0 0 / 0.3);
+    pointer-events: auto;
+    cursor: pointer;
+    padding: 0;
+  }
+  .mini:hover {
+    scale: 1.07;
+  }
+  .mini.on {
+    outline: 1.5px solid rgb(255 255 255 / 0.55);
+    outline-offset: 8px;
+  }
+  .legenda {
+    border-radius: 0;
+    border-right: 3px solid #fff;
+    padding-right: 16px;
+    text-align: right;
+    opacity: 0;
+    text-shadow: 0 1px 3px rgb(20 10 10 / 0.8), 0 0 22px rgb(20 10 10 / 0.7);
+  }
+  .legenda.mostra {
+    opacity: 1;
+  }
+  .legenda h2 {
+    color: #fff;
+    font-family: var(--font-body);
+    font-weight: 300;
+    font-size: clamp(1.6rem, 2.75vw, 2.5rem);
+    margin: 0;
+    white-space: nowrap;
+  }
+  .legenda p {
+    max-width: 250px;
+    margin: 8px 0 0 auto;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+  @media (max-width: 640px) {
+    .legenda,
+    .anel {
+      display: none;
+    }
+    .titulo {
+      font-size: 12vw;
+      white-space: normal;
+      right: 76px;
+      left: 5vw;
+    }
+  }
+</style>

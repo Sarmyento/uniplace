@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import Cursor from '../components/global/Cursor.astro';
 import Header from '../components/global/Header.astro';
 import Footer from '../components/global/Footer.astro';
 import WhatsAppFloat from '../components/global/WhatsAppFloat.astro';
@@ -8,10 +9,6 @@ import CookieConsent from '../components/global/CookieConsent.astro';
 import { site } from '../config/site';
 import { organizationJsonLd, websiteJsonLd } from '../lib/seo';
 import { assetPath } from '../lib/paths';
-import dmSans400 from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2?url';
-import dmSans500 from '@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2?url';
-import dmSerif from '@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2?url';
-
 interface Props {
   title?: string;
   description?: string;
@@ -19,6 +16,10 @@ interface Props {
   noindex?: boolean;
   bodyClass?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  /** Começa com foto em tela cheia (menu transparente). */
+  overPhoto?: boolean;
+  /** A página tem chamada de contato própria no canto. */
+  hideWhatsApp?: boolean;
 }
 
 const {
@@ -28,6 +29,8 @@ const {
   noindex = import.meta.env.PUBLIC_ALLOW_INDEX !== 'true',
   bodyClass = '',
   jsonLd,
+  overPhoto = false,
+  hideWhatsApp = false,
 } = Astro.props;
 
 const origin = Astro.site ?? new URL(site.domain);
@@ -49,7 +52,23 @@ const allLd = [...baseLd, ...pageLd];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content="#C87A5E" />
+    <meta name="theme-color" content="#f5f5f7" />
+    <script is:inline>
+      (() => {
+        let t;
+        try {
+          t = localStorage.getItem('tema');
+        } catch {}
+        if (t !== 'claro' && t !== 'escuro') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+        document.documentElement.dataset.tema = t;
+        /* a foto do cartão clicado vira a capa do imóvel (transição entre páginas) */
+        addEventListener('click', (e) => {
+          const img = e.target.closest?.('.cartao a, [data-proximo] a')?.querySelector('img');
+          if (img) img.style.viewTransitionName = 'capa';
+          if (img && document.querySelector('.capa > .ft')) document.querySelector('.capa > .ft').style.viewTransitionName = 'none';
+        });
+      })();
+    </script>
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -59,11 +78,9 @@ const allLd = [...baseLd, ...pageLd];
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="pt_BR" />
 
-    <link rel="icon" type="image/svg+xml" href={assetPath('/favicon.svg')} />
-    <link rel="icon" type="image/png" href={assetPath('/brand/icon-b3.png')} />
-    <link rel="preload" as="font" type="font/woff2" href={dmSerif} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={dmSans400} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={dmSans500} crossorigin />
+    <link rel="icon" type="image/svg+xml" href={assetPath('/brand/uniplace-icone-escuro.svg')} />
+    <link rel="preload" as="font" type="font/woff2" href={assetPath('/fonts/outfit.woff2')} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={assetPath('/fonts/gilda-display-latin.woff2')} crossorigin />
 
     <script type="application/ld+json" set:html={JSON.stringify(allLd).replace(/</g, '\\u003c')} />
     <Tracking />
@@ -71,12 +88,13 @@ const allLd = [...baseLd, ...pageLd];
   <body class={bodyClass || undefined}>
     {/* Sem iframe noscript do GTM: sem JavaScript não há como pedir consentimento (LGPD). */}
     <a class="sr-only" href="#conteudo">Ir para o conteúdo</a>
-    <Header />
+    <Header overPhoto={overPhoto} />
     <main id="conteudo">
       <slot />
     </main>
     <Footer />
-    <WhatsAppFloat />
+    {!hideWhatsApp && <WhatsAppFloat />}
+    <Cursor />
     <CookieConsent />
   </body>
 </html>

@@ -25,7 +25,7 @@ body {
   font-weight: 400;
   line-height: 1.65;
   color: var(--color-ink-soft);
-  background: var(--color-neutral-100);
+  background: var(--color-background);
 }
 
 img,
@@ -98,7 +98,7 @@ p {
 
 .btn-primary {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-on-primary);
 }
 
 .btn-primary:hover {
@@ -121,4 +121,99 @@ p {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Cartão de imóvel (global: a home também monta cartões no navegador). */
+.cartao {
+  position: relative;
+  aspect-ratio: 203 / 268;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--color-stone);
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s;
+}
+.cartao:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 44px rgb(0 0 0 / 0.22);
+}
+.cartao a {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  text-decoration: none;
+}
+.cartao img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cartao:hover img {
+  transform: scale(1.07);
+}
+.cartao a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgb(0 0 0 / 0) 45%, rgb(10 8 12 / 0.82));
+}
+.cartao__preco {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: 12px;
+  background: rgb(255 255 255 / 0.86);
+  color: #1d1d1f;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 7px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  padding: 4px 9px;
+}
+.cartao__meta {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  right: 12px;
+  bottom: 13px;
+}
+.cartao__meta h3 {
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 4px;
+}
+.cartao__meta p {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.94;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+@media (max-width: 480px) {
+  .cartao__preco {
+    left: 8px;
+    top: 8px;
+    font-size: 0.72rem;
+  }
+  .cartao__meta {
+    left: 10px;
+    right: 8px;
+    bottom: 9px;
+  }
+  .cartao__meta h3 {
+    font-size: 0.82rem;
+  }
+  .cartao__meta p {
+    font-size: 0.7rem;
+  }
 }
