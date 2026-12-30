@@ -84,7 +84,7 @@ const blocos = capitulos.map((_, c) => {
         </span>
       </div>
     </div>
-    <nav aria-label="Capítulos">
+    <nav aria-label="Capítulos" data-atalhos>
       {capitulos.map((c, k) => <a href={`#cap${k}`}>{c.rotulo}</a>)}
       <a href="#descricao">Descrição</a>
     </nav>
@@ -253,6 +253,60 @@ const blocos = capitulos.map((_, c) => {
       Object.assign(quadro, { title: 'Mapa do bairro', src: mapa.dataset.mapa, loading: 'lazy' });
       mapa.replaceChildren(quadro);
     });
+
+    /* atalhos: quando chegam ao topo, viram uma barra lateral */
+    const atalhos = um('[data-atalhos]')!;
+    const links = [...atalhos.querySelectorAll<HTMLAnchorElement>('a')];
+    const capa = um('.capa')!;
+    let gatilho = 0;
+    const mede = () => {
+      if (atalhos.classList.contains('lateral')) return;
+      const topo = atalhos.offsetParent ? atalhos.offsetTop : capa.offsetHeight - 120;
+      gatilho = capa.offsetTop + topo - 80;
+    };
+    const lateral = () => {
+      const sim = scrollY >= gatilho;
+      /* some na tela do próximo imóvel e no rodapé */
+      const fim = um('[data-proximo]') ?? um('.descricao')!;
+      atalhos.classList.toggle('fora', sim && fim.getBoundingClientRect().top < innerHeight * 0.4);
+      if (sim === atalhos.classList.contains('lateral')) return;
+      const antes = links.map((a) => a.getBoundingClientRect());
+      atalhos.classList.toggle('lateral', sim);
+      if (calmo) return;
+      links.forEach((a, k) => {
+        const depois = a.getBoundingClientRect();
+        if (!antes[k].width || !depois.width) return;
+        a.animate(
+          [{ transform: `translate(${antes[k].left - depois.left}px, ${antes[k].top - depois.top}px)` }, { transform: 'none' }],
+          { duration: 600, delay: k * 40, easing: 'cubic-bezier(0.16, 1, 0.3, 1)', fill: 'backwards' },
+        );
+      });
+    };
+    addEventListener('scroll', lateral, { passive: true });
+    addEventListener('resize', () => {
+      mede();
+      lateral();
+    });
+    mede();
+    lateral();
+    links.forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        um(a.getAttribute('href')!)?.scrollIntoView({ behavior: calmo ? 'auto' : 'smooth' });
+      }),
+    );
+    const secao = new IntersectionObserver(
+      (es) =>
+        es.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => {
+            if (a.getAttribute('href') === `#${e.target.id}`) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          });
+        }),
+      { rootMargin: '-45% 0px -54% 0px' },
+    );
+    raiz.querySelectorAll('.capitulo, .descricao').forEach((s) => secao.observe(s));
 
     /* próximo imóvel: parado no fim do bloco por um instante, abre; passando dele, chega o rodapé */
     const proximo = um('[data-proximo]');
@@ -440,6 +494,62 @@ const blocos = capitulos.map((_, c) => {
     color: #111;
   }
 
+  .capa nav.lateral {
+    position: fixed;
+    z-index: 40;
+    left: auto;
+    bottom: auto;
+    right: 14px;
+    top: 50%;
+    translate: 0 -50%;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-end;
+    gap: 6px;
+    max-width: none;
+    padding: 8px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--color-surface) 82%, transparent);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 14px 38px rgb(0 0 0 / 0.2);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+  .capa nav.lateral.fora {
+    opacity: 0;
+    visibility: hidden;
+  }
+  .capa nav.lateral a {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 9px;
+    border-color: transparent;
+    color: var(--color-ink);
+    backdrop-filter: none;
+    white-space: nowrap;
+  }
+  .capa nav.lateral a::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--color-muted);
+    flex: none;
+  }
+  .capa nav.lateral a:hover {
+    background: color-mix(in srgb, var(--color-ink) 9%, transparent);
+    color: var(--color-ink);
+  }
+  .capa nav.lateral a[aria-current='true'] {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+  .capa nav.lateral a[aria-current='true']::after {
+    background: currentColor;
+  }
+
   .capitulo {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -460,6 +570,17 @@ const blocos = capitulos.map((_, c) => {
   .capitulo:nth-of-type(even) .texto {
     order: 2;
     background: var(--color-surface);
+  }
+  /* espaço da barra de atalhos, que fica na direita */
+  @media (min-width: 861px) {
+    .capitulo:nth-of-type(even) .texto {
+      padding-right: max(clamp(20px, 5vw, 80px), 180px);
+    }
+  }
+  @media (max-width: 860px) {
+    .texto {
+      padding-right: 46px;
+    }
   }
   .ordem,
   .texto small {
@@ -771,6 +892,23 @@ const blocos = capitulos.map((_, c) => {
     }
     .capa nav {
       display: none;
+    }
+    /* no celular ficam só os pontos; o nome aparece na seção atual */
+    .capa nav.lateral {
+      display: flex;
+      right: 6px;
+      padding: 5px;
+      gap: 2px;
+    }
+    .capa nav.lateral a {
+      font-size: 0;
+      gap: 0;
+      padding: 9px;
+    }
+    .capa nav.lateral a[aria-current='true'] {
+      font-size: 0.72rem;
+      gap: 7px;
+      padding: 7px 9px;
     }
     .capa__texto {
       bottom: 104px;
