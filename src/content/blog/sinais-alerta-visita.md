@@ -105,7 +105,7 @@ Na Uniplace, a visita acontece com corretor associado. A Uniplace organiza o pri
 
 ## Quer agendar uma visita com esse olhar?
 
-Se você já tem imóveis em mente em BH, Nova Lima ou Contagem, chame a Uniplace no WhatsApp e peça para agendar visita com corretor associado. Leve este checklist. Compare sem pressa. E quando quiser explorar opções, veja também a [carteira de imóveis](/imoveis).
+Se você já tem imóveis em mente em BH, Nova Lima ou Contagem, chame a Uniplace no WhatsApp e peça para agendar visita com corretor associado. Leve este checklist. Compare sem pressa. E quando quiser explorar opções, veja também a [carteira de imóveis](/#imoveis-home).
 
 ## FAQ
 

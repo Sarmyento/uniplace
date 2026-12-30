@@ -7,7 +7,7 @@ fase: 1
 id: "T1-04"
 funil: "tofu"
 icp: "comprador"
-cta_primary: "/imoveis"
+cta_primary: "/#imoveis-home"
 pub_order: 16
 status: "approved"
 draft: false
@@ -94,7 +94,7 @@ A Uniplace reúne tipologias residenciais (apartamento, cobertura e unidades com
 
 ## Quer ver opções reais por tipologia?
 
-Explore os [imóveis à venda](/imoveis) e filtre pelo que combina com sua rotina. Se quiser ajuda para separar desejo de uso real, fale no WhatsApp da Uniplace e peça indicação de visitas com corretor associado em BH, Nova Lima ou Contagem.
+Explore os [imóveis à venda](/#imoveis-home) e filtre pelo que combina com sua rotina. Se quiser ajuda para separar desejo de uso real, fale no WhatsApp da Uniplace e peça indicação de visitas com corretor associado em BH, Nova Lima ou Contagem.
 
 ## FAQ
 

@@ -7,7 +7,7 @@ fase: 1
 id: "T1-01"
 funil: "tofu"
 icp: "comprador"
-cta_primary: "/imoveis"
+cta_primary: "/#imoveis-home"
 pub_order: 2
 status: "approved"
 draft: false
@@ -99,7 +99,7 @@ Tire fotos e anote. Depois de três visitas, a memória mistura tudo.
 
 A Uniplace reúne compra, visita com corretor associado e, se fizer sentido no caminho, avaliação e diligência no mesmo ecossistema. Roberto Fonseca é o sócio público; o atendimento de campo passa pelos corretores associados. O primeiro contato no WhatsApp é com a Uniplace.
 
-Quando quiser ver opções reais, abra /imoveis, filtre pela região que cabe na sua rotina e fale no WhatsApp para agendar visita. Sem pressa artificial: o primeiro apartamento pede clareza, não pressa.
+Quando quiser ver opções reais, abra a página inicial, filtre pela região que cabe na sua rotina e fale no WhatsApp para agendar visita. Sem pressa artificial: o primeiro apartamento pede clareza, não pressa.
 
 ## FAQ
 

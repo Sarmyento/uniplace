@@ -85,7 +85,6 @@ const campos = [
     <div class="topo">
       <h2>Imóveis recomendados</h2>
       <p data-conta aria-live="polite">{todos.length} imóveis</p>
-      <a href={sitePath('/imoveis')}>Ver todos</a>
     </div>
     <div class="grade" data-grade>
       {primeiros.map((listing) => <ListingCard listing={listing} />)}
@@ -637,9 +636,6 @@ const campos = [
     margin: 0;
     color: var(--color-muted);
     font-size: 0.9rem;
-  }
-  .topo a {
-    margin-left: auto;
   }
   .grade {
     display: grid;

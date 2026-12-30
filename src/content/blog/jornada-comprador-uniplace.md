@@ -103,7 +103,7 @@ Quer marcar uma visita ou mandar o código do imóvel que viu? Fale no WhatsApp 
 
 [Agendar visita no WhatsApp](https://wa.me/5531984064436?text=Tenho%20interesse%20em%20visitar%20um%20im%C3%B3vel)
 
-Enquanto isso, você também pode [ver imóveis à venda](/imoveis) e filtrar por região.
+Enquanto isso, você também pode [ver imóveis à venda](/#imoveis-home) e filtrar por região.
 
 ## FAQ
 

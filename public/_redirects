@@ -1,3 +1,6 @@
 # Endereços antigos do feed: o Pages guarda arquivo removido em cache; a regra vale antes do cache.
 /data/listings.xml / 302
 /data/listings-mock.xml / 302
+# A lista passou para a home.
+/imoveis /#imoveis-home 301
+/imoveis/ /#imoveis-home 301

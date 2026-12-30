@@ -18,7 +18,7 @@ const { Content } = await render(post);
 // ("visita_whatsapp", "bairros"). Rótulos nunca podem virar href.
 const ctaRaw = (post.data.cta_primary || '').trim();
 const ctaKey = ctaRaw.toLowerCase();
-let cta = sitePath('/imoveis');
+let cta = sitePath('/#imoveis-home');
 let ctaLabel = 'Ver imóveis';
 if (ctaRaw.startsWith('/')) {
   cta = sitePath(ctaRaw);

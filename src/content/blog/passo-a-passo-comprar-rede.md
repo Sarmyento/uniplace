@@ -21,7 +21,7 @@ Este guia descreve o passo a passo realista, do primeiro contato à proposta, se
 
 ## Visão geral da jornada
 
-1. WhatsApp (receptivo) ou navegação em /imoveis
+1. WhatsApp (receptivo) ou navegação na página inicial
 2. Alinhamento de perfil e orçamento
 3. Seleção de opções e agendamento de visitas
 4. Visitas com corretor associado
@@ -130,7 +130,7 @@ Imobiliária com corretores associados não significa atendimento impessoal. Sig
 
 Comprar com a Uniplace é caminhar do WhatsApp à visita com clareza: Uniplace na entrada, imóveis no site, corretor associado no campo, Roberto como face pública da imobiliária. Tudo em um só lugar, no ritmo da sua decisão.
 
-Se quiser começar agora, fale no WhatsApp pedindo visita e diga bairro, faixa e o que é inegociável. Você também pode escolher um imóvel em /imoveis e chamar a Uniplace a partir da ficha.
+Se quiser começar agora, fale no WhatsApp pedindo visita e diga bairro, faixa e o que é inegociável. Você também pode escolher um imóvel na página inicial e chamar a Uniplace a partir da ficha.
 
 ## FAQ
 

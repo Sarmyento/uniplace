@@ -7,7 +7,7 @@ fase: 1
 id: "M1-04"
 funil: "mofu"
 icp: "comprador"
-cta_primary: "/imoveis"
+cta_primary: "/#imoveis-home"
 pub_order: 11
 status: "approved"
 draft: false
@@ -115,7 +115,7 @@ Na Uniplace, ler a ficha é o começo de um caminho contínuo: você escolhe im�
 
 Quer praticar com imóveis reais em BH e região? Abra o catálogo, filtre por bairro e use este checklist em cada card. Quando algo encaixar, chame no WhatsApp para aprofundar antes da visita.
 
-**CTA:** Veja imóveis em [/imoveis](/imoveis) e leia cada ficha com método.
+**CTA:** Veja imóveis em [a página inicial](/#imoveis-home) e leia cada ficha com método.
 
 ## FAQ
 

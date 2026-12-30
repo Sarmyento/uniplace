@@ -45,7 +45,7 @@ Homehunter costuma valer a pena quando:
 - chegou de fora de BH / Nova Lima / Contagem e precisa de mapa local sem romance de brochure
 - prefere falar critérios uma vez e receber opções alinhadas, em vez de responder 20 anúncios soltos
 
-Se você ainda está no modo "só estou olhando sem nenhuma restrição", às vezes o melhor primeiro passo é [ver a carteira](/imoveis) e marcar uma ou duas visitas exploratórias. Homehunter rende mais com critério mínimo.
+Se você ainda está no modo "só estou olhando sem nenhuma restrição", às vezes o melhor primeiro passo é [ver a carteira](/#imoveis-home) e marcar uma ou duas visitas exploratórias. Homehunter rende mais com critério mínimo.
 
 ## Como funciona o briefing na prática
 
@@ -88,7 +88,7 @@ Nesses casos, a conversa honesta da Uniplace é recalibrar expectativa antes de 
 
 Homehunter não vive isolado:
 
-- carteira pública em `/imoveis`  
+- carteira pública na página inicial  
 - visita com corretor associado  
 - diligência e documentos quando surgir o finalista  
 - contratos e assinatura no momento certo  

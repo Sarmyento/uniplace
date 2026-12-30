@@ -30,7 +30,7 @@ test('endereço antigo, errado ou de código equivalente leva para a URL permane
 test('imóvel que saiu do site vai para a lista, sem ser permanente', async () => {
   const r = await pedir('/imoveis/qualquer-coisa-tes09999');
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get('location'), `${SITE}/imoveis`);
+  assert.equal(r.headers.get('location'), `${SITE}/#imoveis-home`);
 });
 
 test('página existente e endereço sem código não são tocados', async () => {
@@ -41,4 +41,11 @@ test('página existente e endereço sem código não são tocados', async () => 
 test('endereço antigo redireciona mesmo que a página ainda esteja guardada no Cloudflare', async () => {
   const r = await pedir('/imoveis/titulo-antigo-tes00001.html', { status: 200 });
   assert.equal(r.status, 301);
+});
+
+test('o endereço antigo da lista leva para a home', async () => {
+  for (const caminho of ['/nao-existe', '/imoveis.html']) {
+    const r = await raiz({ request: new Request(SITE + caminho), next: async () => new Response('', { status: 404 }), env: {} });
+    assert.equal(r.status, caminho === '/imoveis.html' ? 301 : 404);
+  }
 });

@@ -7,7 +7,7 @@ fase: 1
 id: "T1-03"
 funil: "tofu"
 icp: "comprador"
-cta_primary: "/imoveis"
+cta_primary: "/#imoveis-home"
 pub_order: 20
 status: "approved"
 draft: false
@@ -103,7 +103,7 @@ Somos imobiliária em BH, Nova Lima e Contagem. No site você vê a carteira; no
 
 Quer comparar opções reais nos dois lados da fronteira? Abra a carteira e filtre por região. Se já tiver um imóvel em mente, leve o código no WhatsApp e peça visita.
 
-[Ver imóveis à venda](/imoveis)
+[Ver imóveis à venda](/#imoveis-home)
 
 ## FAQ
 
