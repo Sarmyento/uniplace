@@ -49,7 +49,6 @@ export function waUrl(message?: string, utmContent?: string) {
 
 export const nav = [
   { href: '/', label: 'Início' },
-  { href: '/#imoveis-home', label: 'Imóveis' },
   { href: '/bairros', label: 'Bairros' },
   { href: '/blog', label: 'Blog' },
   { href: '/anunciar', label: 'Anunciar' },
