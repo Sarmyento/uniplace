@@ -1,16 +1,16 @@
 ---
-import { getListings } from '../../lib/listings';
 import { assetPath } from '../../lib/paths';
 
-const todos = getListings();
-const foto = (id: string, n: number, reserva: number) =>
-  todos.find((i) => i.id === id)?.images[n] ?? todos.filter((i) => i.image)[reserva]?.image ?? '';
-
-/* Cenas provisórias, até o prédio gerado com transição de dia e noite. */
+/* Imagens ilustrativas geradas por IA (manhã, fim de tarde, noite). Não mostram imóvel da carteira. */
+const cena = (n: number) => ({
+  foto: assetPath(`/images/hero/cena${n}.webp`),
+  vertical: assetPath(`/images/hero/cena${n}-v.webp`),
+  mini: assetPath(`/images/hero/cena${n}-mini.webp`),
+});
 const cenas = [
-  { titulo: ['BEM-VINDO A BH'], h: 'Descubra BH', p: 'Imóveis em BH, Nova Lima e Contagem, com corretores associados.', foto: foto('TES00002', 4, 0), pos: 'center 58%' },
-  { titulo: ['ENCONTRE SEU LUGAR'], h: 'Onde morar', p: 'Vista, luz e espaço. Veja por dentro antes de visitar.', foto: foto('TES00005', 0, 1), pos: 'center 55%' },
-  { titulo: ['EXPLORE', 'OS BAIRROS'], h: 'Onde você quer viver', p: 'Escolha o bairro na busca e compare.', foto: foto('ROB00012', 1, 2), pos: 'center 45%' },
+  { titulo: ['BEM-VINDO A BH'], h: 'Descubra BH', p: 'Imóveis em BH, Nova Lima e Contagem, com corretores associados.', ...cena(1) },
+  { titulo: ['ENCONTRE SEU LUGAR'], h: 'Onde morar', p: 'Vista, luz e espaço. Veja por dentro antes de visitar.', ...cena(2) },
+  { titulo: ['EXPLORE', 'OS BAIRROS'], h: 'Onde você quer viver', p: 'Escolha o bairro na busca e compare.', ...cena(3) },
 ];
 const nuvens = `url('${assetPath('/images/hero/nuvens.jpg')}')`;
 ---
@@ -21,14 +21,16 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.jpg')}')`;
     {
       cenas.map((c, i) => (
         <div class:list={['cena', { viva: i === 0 }]} data-cena data-h={c.h} data-p={c.p}>
-          <img
-            src={c.foto}
-            alt=""
-            style={`object-position:${c.pos}`}
-            fetchpriority={i === 0 ? 'high' : 'low'}
-            loading={i === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-          />
+          <picture>
+            <source media="(orientation: portrait)" srcset={c.vertical} />
+            <img
+              src={c.foto}
+              alt=""
+              fetchpriority={i === 0 ? 'high' : 'low'}
+              loading={i === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </picture>
           <div class="veu" />
           <p class="titulo" aria-hidden="true">
             {c.titulo.map((linha) => (
@@ -52,7 +54,7 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.jpg')}')`;
     <div class="anel a2"></div>
     {
       cenas.map((c, i) => (
-        <button type="button" class="mini" data-mini={i} aria-label={`Ver a cena ${i + 1}`} style={`background-image:url('${c.foto}')`} />
+        <button type="button" class="mini" data-mini={i} aria-label={`Ver a cena ${i + 1}`} style={`background-image:url('${c.mini}')`} />
       ))
     }
     <div class="legenda">

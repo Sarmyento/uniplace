@@ -416,6 +416,19 @@ const campos = [
   if (grade.children.length < Math.min(mostra, achados.length)) grade.append(...achados.slice(grade.children.length, mostra).map(cartao));
   resumoMais();
   fixa();
+
+  /* quem chega de um link de bairro já vê a lista filtrada */
+  const pedido = new URLSearchParams(location.search);
+  (['cidade', 'bairro'] as const).forEach((k) => {
+    const v = pedido.get(k);
+    if (v && todos.some((i) => i[MULTI[k].campo] === v)) filtro[k].add(v);
+  });
+  if (filtro.cidade.size || filtro.bairro.size) {
+    lista('cidade');
+    lista('bairro');
+    filtra();
+    raiz.scrollIntoView();
+  }
 </script>
 
 <style>
