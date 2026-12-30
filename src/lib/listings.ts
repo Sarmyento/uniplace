@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 export interface Listing {
   id: string;
   slug: string;
+  /** Códigos equivalentes (mesmo imóvel em outro cadastro). */
+  aliases: string[];
   title: string;
   street: string;
   neighborhood: string;
@@ -44,7 +46,7 @@ function parseListings(xml: string): Listing[] {
   return [...xml.matchAll(/<listing>([\s\S]*?)<\/listing>/g)].map((match) => {
     const block = match[1];
     const id = getTag(block, 'id');
-    const slugRaw = getTag(block, 'slug') || id;
+    const slugRaw = getTag(block, 'permalink') || id;
     const image = getTag(block, 'image');
     const gallery = getTag(block, 'images');
     const galleryItems = gallery
@@ -70,6 +72,7 @@ function parseListings(xml: string): Listing[] {
     return {
       id,
       slug: slugRaw.toLowerCase(),
+      aliases: getTag(block, 'aliases').split('|').map((item) => item.trim()).filter(Boolean),
       title: getTag(block, 'title'),
       street: getTag(block, 'street'),
       neighborhood: getTag(block, 'neighborhood'),

@@ -1,11 +1,11 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import ListingDetail from '../../components/listings/ListingDetail.astro';
-import RevealInit from '../../components/sections/RevealInit.astro';
-import CTASection from '../../components/sections/CTASection.astro';
-import { getListingBySlug, getListingSlugs } from '../../lib/listings';
-import { waUrl } from '../../config/site';
-import { sitePath } from '../../lib/paths';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ListingDetail from '../components/listings/ListingDetail.astro';
+import RevealInit from '../components/sections/RevealInit.astro';
+import CTASection from '../components/sections/CTASection.astro';
+import { getListingBySlug, getListingSlugs } from '../lib/listings';
+import { waUrl } from '../config/site';
+import { sitePath } from '../lib/paths';
 
 export function getStaticPaths() {
   const slugs = getListingSlugs();

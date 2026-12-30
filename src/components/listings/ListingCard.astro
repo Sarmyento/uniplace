@@ -7,7 +7,7 @@ interface Props {
 }
 
 const { listing } = Astro.props;
-const href = sitePath(`/imoveis/${listing.slug}`);
+const href = sitePath(`/${listing.slug}`);
 const address = [listing.street, listing.neighborhood].filter(Boolean).join(', ');
 
 const meta = [
