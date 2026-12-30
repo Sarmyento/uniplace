@@ -305,6 +305,12 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     position: absolute;
     border-radius: 50%;
   }
+  /* antes de o script posicionar, ficam invisíveis: assim não contam como salto de layout */
+  .abertura:not(.pronta) .anel,
+  .abertura:not(.pronta) .mini,
+  .abertura:not(.pronta) .legenda {
+    visibility: hidden;
+  }
   .pronta .anel,
   .pronta .mini,
   .pronta .legenda {
