@@ -49,3 +49,14 @@ test('o endereço antigo da lista leva para a home', async () => {
     assert.equal(r.status, caminho === '/imoveis.html' ? 301 : 404);
   }
 });
+
+test('o código puro redireciona mesmo com a página antiga guardada no Cloudflare', async () => {
+  for (const caminho of ['/tes00001', '/TES00001/', '/tes00001.html']) {
+    const r = await pedir(caminho, { status: 200 });
+    assert.equal(r.status, 301, caminho);
+    assert.equal(r.headers.get('location'), `${SITE}/${URL_NOVA}`);
+  }
+  // Sem URL permanente, a página do código continua sendo a do imóvel: nada de laço.
+  assert.equal((await pedir('/tes00003', { status: 200, mapa: { tes00003: 'tes00003' } })).status, 200);
+  assert.equal((await pedir('/tes00004', { status: 200 })).status, 200);
+});
