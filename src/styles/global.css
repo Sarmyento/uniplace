@@ -80,6 +80,11 @@ p {
   padding-block: var(--space-8);
 }
 
+/* páginas de texto: mesma folga lateral da lista de imóveis */
+.container.pagina {
+  width: min(1120px, 100% - 2.5rem);
+}
+
 .btn {
   display: inline-flex;
   align-items: center;
