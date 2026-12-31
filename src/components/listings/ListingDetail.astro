@@ -1,5 +1,5 @@
 ---
-import { getListingMapEmbedUrl, type Listing } from '../../lib/listings';
+import { detalhesDoImovel, getListingMapEmbedUrl, type Listing } from '../../lib/listings';
 import { nomeCurto } from '../../lib/cartao';
 import { dividirFotos, ehLazer, type Capitulo } from '../../lib/fotos';
 import { site } from '../../config/site';
@@ -20,7 +20,7 @@ const local = [i.neighborhood, i.city].filter(Boolean).join(', ');
 
 type Dado = [string | number, string];
 const temLazer = i.categorias.some(ehLazer);
-const capitulos: { id: Capitulo; rotulo: string; titulo: string; texto?: string; dados?: Dado[]; lista?: string[]; mapa?: boolean }[] = [
+const capitulos: { id: Capitulo; rotulo: string; titulo: string; texto?: string; dados?: Dado[]; detalhes?: string[]; lista?: string[]; mapa?: boolean }[] = [
   {
     id: 'imovel',
     rotulo: 'O imóvel',
@@ -45,6 +45,7 @@ const capitulos: { id: Capitulo; rotulo: string; titulo: string; texto?: string;
       [i.parking, 'vagas'],
       [i.area, 'm²'],
     ] as Dado[]).filter(([v]) => v),
+    detalhes: detalhesDoImovel(i),
   },
   ...(i.amenities.length || temLazer
     ? [{
@@ -121,6 +122,7 @@ const blocos = dividirFotos(
               ))}
             </div>
           )}
+          {c.detalhes?.map((d) => <p>{d}</p>)}
           {c.lista && (
             <>
               <ul>{c.lista.map((a) => <li>{a}</li>)}</ul>
