@@ -1,6 +1,7 @@
 ---
 import { getListingMapEmbedUrl, type Listing } from '../../lib/listings';
 import { nomeCurto } from '../../lib/cartao';
+import { dividirFotos, ehLazer, type Capitulo } from '../../lib/fotos';
 import { site } from '../../config/site';
 import { sitePath } from '../../lib/paths';
 
@@ -18,8 +19,10 @@ const nome = nomeCurto(i);
 const local = [i.neighborhood, i.city].filter(Boolean).join(', ');
 
 type Dado = [string | number, string];
-const capitulos: { rotulo: string; titulo: string; texto?: string; dados?: Dado[]; lista?: string[]; mapa?: boolean }[] = [
+const temLazer = i.categorias.some(ehLazer);
+const capitulos: { id: Capitulo; rotulo: string; titulo: string; texto?: string; dados?: Dado[]; lista?: string[]; mapa?: boolean }[] = [
   {
+    id: 'imovel',
     rotulo: 'O imóvel',
     titulo: i.area ? `${i.area} m² em ${i.neighborhood}` : nome,
     texto: i.title,
@@ -31,6 +34,7 @@ const capitulos: { rotulo: string; titulo: string; texto?: string; dados?: Dado[
     ],
   },
   {
+    id: 'dentro',
     rotulo: 'Por dentro',
     titulo: i.bedrooms ? um(i.bedrooms, 'quarto', 'quartos') + (i.suites ? `, ${um(i.suites, 'suíte', 'suítes')}` : '') : 'Planta e medidas',
     texto: 'A planta em números.',
@@ -42,8 +46,16 @@ const capitulos: { rotulo: string; titulo: string; texto?: string; dados?: Dado[
       [i.area, 'm²'],
     ] as Dado[]).filter(([v]) => v),
   },
-  ...(i.amenities.length ? [{ rotulo: 'Conforto e lazer', titulo: 'O que o imóvel oferece', lista: i.amenities }] : []),
+  ...(i.amenities.length || temLazer
+    ? [{
+        id: 'lazer' as const,
+        rotulo: 'Conforto e lazer',
+        titulo: i.amenities.length ? 'O que o imóvel oferece' : 'Áreas de lazer',
+        lista: i.amenities.length ? i.amenities : undefined,
+      }]
+    : []),
   {
+    id: 'bairro',
     rotulo: 'O bairro',
     titulo: i.neighborhood || i.city,
     texto: `${i.city}. ${noBairro === 1 ? 'Este é o único imóvel' : `São ${noBairro} imóveis`} da Uniplace neste bairro.`,
@@ -51,15 +63,14 @@ const capitulos: { rotulo: string; titulo: string; texto?: string; dados?: Dado[
   },
 ];
 
-/* As fotos depois da capa são divididas entre os capítulos, em ordem. */
-const resto = fotos.length - 1;
-const por = Math.floor(resto / capitulos.length);
-const sobra = resto % capitulos.length;
-let n = 1;
-const blocos = capitulos.map((_, c) => {
-  const qt = Math.max(0, por + (c < sobra ? 1 : 0));
-  if (!qt) return fotos.length ? [{ n: c % fotos.length, forma: 'alta' }] : [];
-  return Array.from({ length: qt }, (_, k) => ({ n: n++, forma: k === 0 ? 'alta' : k === qt - 1 && (qt - 1) % 2 ? 'larga' : '' }));
+/* As fotos depois da capa vão para o capítulo do cômodo; sem categoria, são divididas em ordem. */
+const blocos = dividirFotos(
+  fotos.map((_, k) => i.categorias[k] ?? ''),
+  capitulos.map((c) => c.id),
+).map((indices, c) => {
+  if (!indices.length) return fotos.length ? [{ n: c % fotos.length, forma: 'alta' }] : [];
+  const qt = indices.length;
+  return indices.map((n, k) => ({ n, forma: k === 0 ? 'alta' : k === qt - 1 && (qt - 1) % 2 ? 'larga' : '' }));
 });
 ---
 

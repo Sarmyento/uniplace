@@ -25,6 +25,8 @@ export interface Listing {
   type: string;
   image: string;
   images: string[];
+  /** Cômodo de cada foto de `images`, na mesma posição; vazio quando o feed não informa. */
+  categorias: string[];
   featured: boolean;
   /** Captação própria (ausente no feed = própria). Só ordena no build: nunca renderizar. */
   own: boolean;
@@ -66,6 +68,9 @@ function parseListings(xml: string): Listing[] {
       : image
         ? [image]
         : [];
+    // As categorias vêm na ordem da galeria, com as posições vazias; a capa pode mudar essa ordem.
+    const rotulos = getTag(block, 'image_categories').split('|');
+    const porFoto = new Map(galleryItems.map((url, k) => [url, rotulos[k]?.trim() ?? '']));
     const priceValue =
       Number(getTag(block, 'price_value')) || Number(getTag(block, 'priceValue')) || 0;
     const featuresRaw = getTag(block, 'features');
@@ -99,6 +104,7 @@ function parseListings(xml: string): Listing[] {
       type: getTag(block, 'type') || 'Imóvel',
       image: image || images[0] || '',
       images,
+      categorias: images.map((url) => porFoto.get(url) ?? ''),
       featured: getTag(block, 'featured') === 'true',
       own: getTag(block, 'own') !== 'false',
       description: getTag(block, 'description'),
