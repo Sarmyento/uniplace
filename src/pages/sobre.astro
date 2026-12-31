@@ -2,39 +2,106 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, waUrl } from '../config/site';
 import { sitePath } from '../lib/paths';
+import { getListings } from '../lib/listings';
 
+const imoveis = getListings();
+const porBairro = new Map<string, { bairro: string; cidade: string; n: number }>();
+for (const i of imoveis) {
+  if (!i.neighborhood) continue;
+  const k = `${i.city}|${i.neighborhood}`;
+  const b = porBairro.get(k) ?? { bairro: i.neighborhood, cidade: i.city, n: 0 };
+  b.n++;
+  porBairro.set(k, b);
+}
+const maiores = [...porBairro.values()].sort((a, b) => b.n - a.n).slice(0, 8);
+const numeros = [
+  [imoveis.length, 'imóveis anunciados'],
+  [porBairro.size, 'bairros atendidos'],
+  [site.markets.length, 'cidades'],
+];
+const servicos = [
+  ['Compra', 'Ajuda para escolher, visitar e negociar o imóvel.'],
+  ['Venda', 'Anúncio, visitas e propostas acompanhadas.'],
+  ['Locação', 'Para alugar ou anunciar, com a parceria QuintoAndar.'],
+  ['Avaliação', 'Uma referência de valor antes de anunciar ou ofertar.'],
+  ['Diligência', 'Conferência da documentação antes de assinar.'],
+  ['Homehunter', 'Busca do imóvel a partir do que você precisa.'],
+  ['Contratos', 'Apoio na formalização do negócio.'],
+];
+const mapa = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.contact.address)}`;
 ---
 
 <BaseLayout
   title={`Sobre | ${site.name}`}
-  description="Imobiliária Uniplace com corretores associados em BH, Nova Lima e Contagem. Sócio Roberto Fonseca."
+  description="Imobiliária Uniplace: compra, venda e locação em BH, Nova Lima e Contagem, com corretores associados e parceria QuintoAndar."
 >
   <section class="section">
-    <div class="container prose">
+    <div class="container">
       <p class="eyebrow">Sobre</p>
       <h1>Tudo em um só lugar</h1>
-      <p>
-        A Uniplace é uma <strong>imobiliária</strong> com <strong>corretores associados</strong> (não uma “rede”).
-        Cuidamos de compra, venda, avaliação, diligência, homehunter e contratos em Belo Horizonte, Nova Lima e Contagem.
+      <p class="abre">
+        A Uniplace é uma imobiliária com corretores associados em Belo Horizonte, Nova Lima e Contagem. Cuidamos de
+        compra, venda e locação, do anúncio ao contrato. O primeiro contato é com a Uniplace, que encaminha você para
+        um corretor associado.
       </p>
-      <p>
-        Sócio apresentado publicamente: <strong>{site.publicPartner}</strong>. O primeiro contato no WhatsApp é com a
-        Uniplace, que encaminha para um corretor associado.
+      <ul class="numeros">
+        {
+          numeros.map(([n, r]) => (
+            <li>
+              <b>{n}</b>
+              <span>{r}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>O que fazemos</h2>
+      <ul class="cartoes">
+        {
+          servicos.map(([t, d]) => (
+            <li>
+              <b>{t}</b>
+              <span>{d}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <h2>Parceria QuintoAndar</h2>
+      <p class="abre">
+        A Uniplace atende o proprietário e o interessado. O QuintoAndar é a plataforma parceira, onde o imóvel também
+        pode ser anunciado. Garantias e condições do QuintoAndar seguem o contrato dele.
       </p>
-      <p>Não exigimos exclusividade dos corretores associados.</p>
-      <p>
-        <a class="btn btn-primary" href={sitePath("/associar")}>Quero me associar</a>
-        <a class="btn" href={waUrl('Olá! Quero falar com a Uniplace.')}>WhatsApp</a>
+      <p><a href={sitePath('/anunciar')}>Ver como anunciar para vender ou alugar</a></p>
+
+      <h2>Quem responde</h2>
+      <p class="abre">Sócio: <strong>{site.publicPartner}</strong>.</p>
+
+      <h2>Onde estamos</h2>
+      <p class="abre">{site.contact.address}. <a href={mapa} target="_blank" rel="noopener noreferrer">Ver no mapa</a></p>
+      <p>Bairros com mais imóveis:</p>
+      <ul class="bairros">
+        {
+          maiores.map((b) => (
+            <li>
+              <a href={`${sitePath('/')}?${new URLSearchParams({ cidade: b.cidade, bairro: b.bairro })}#imoveis-home`}>
+                {b.bairro} <small>{b.n}</small>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      {site.legal.creci && <p class="registro">CRECI {site.legal.creci}</p>}
+
+      <p class="acoes">
+        <a class="btn btn-primary" href={waUrl('Olá! Quero falar com a Uniplace.')}>Falar no WhatsApp</a>
+        <a class="btn" href={sitePath('/associar')}>Sou corretor</a>
       </p>
-      <p class="addr">{site.contact.address}</p>
     </div>
   </section>
 </BaseLayout>
 
 <style>
-  .prose {
-    max-width: 40rem;
-  }
   .eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -42,18 +109,75 @@ import { sitePath } from '../lib/paths';
     color: var(--color-primary);
     font-weight: 600;
   }
+  .abre {
+    max-width: 40rem;
+  }
+  h2 {
+    margin-top: 3rem;
+  }
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  .numeros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 3.5rem;
+    margin-top: 2rem;
+  }
+  .numeros b {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 2.6rem;
+    font-weight: 400;
+    color: var(--color-primary);
+  }
+  .cartoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem;
+  }
+  .cartoes li {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .bairros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  .bairros a {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 99px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .bairros small {
+    opacity: 0.65;
+    margin-left: 0.3rem;
+  }
+  .registro {
+    font-size: var(--text-small);
+    color: var(--color-muted);
+  }
   .btn {
     display: inline-block;
-    margin: 0.5rem 0.75rem 0.5rem 0;
-    padding: 0.65rem 1rem;
+    margin: 1rem 0.75rem 0 0;
+    padding: 0.75rem 1.25rem;
     border-radius: var(--radius-md);
     text-decoration: none;
     border: 1px solid var(--color-border);
     color: inherit;
   }
-  .addr {
-    margin-top: 2rem;
-    font-size: var(--text-small);
-    color: var(--color-neutral-500);
+  .btn-primary {
+    border-color: var(--color-primary);
+    color: var(--color-on-primary);
   }
 </style>

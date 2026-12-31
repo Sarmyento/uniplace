@@ -1,68 +1,129 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { site, waUrl } from '../config/site';
-
-const benefits = [
-  'Acesso à carteira de imóveis da Uniplace',
-  'Acesso à Comunidade CRM',
-  'Acesso a imóveis da Quinto Andar',
-  'Comissões até 50% da comissão bruta',
-  'Sem exclusividade',
-];
 import { sitePath } from '../lib/paths';
 
+const beneficios = [
+  ['Carteira de venda e locação', 'Trabalhe os imóveis da Uniplace, à venda e para alugar.'],
+  ['Comunidade CRM', 'Acesso ao sistema onde a carteira e os atendimentos ficam organizados.'],
+  ['Imóveis do QuintoAndar', 'Pela parceria, você também atende com os imóveis do QuintoAndar.'],
+  ['Até 50% da comissão bruta', 'O percentual de cada operação é alinhado na reunião.'],
+  ['Sem exclusividade', 'Você continua livre para atuar fora da Uniplace.'],
+];
+const passos = [
+  ['Envie seus dados', 'Pelo formulário abaixo ou direto no WhatsApp.'],
+  ['Reunião', 'Apresentamos a parceria e tiramos as dúvidas.'],
+  ['Acesso', 'Combinado o acordo, você recebe acesso à carteira.'],
+  ['Atendimento', 'Você atende os interessados, acompanha visitas e propostas.'],
+];
+const perguntas = [
+  ['Preciso trabalhar só com a Uniplace?', 'Não. A associação não exige exclusividade.'],
+  ['Quanto recebo de comissão?', 'Até 50% da comissão bruta. O percentual de cada operação é alinhado na reunião.'],
+  ['Posso atuar só com locação?', 'Conte no formulário se você trabalha com venda, locação ou os dois. Alinhamos na reunião.'],
+  ['Onde a Uniplace atua?', `Em ${site.markets.join(', ')}.`],
+];
 ---
 
 <BaseLayout
   title={`Associar-se | ${site.name}`}
-  description="Associe-se à Uniplace: carteira, Comunidade CRM e Quinto Andar. Comissão até 50% bruta. Sem exclusividade."
+  description="Corretor, associe-se à Uniplace: carteira de venda e locação, Comunidade CRM e QuintoAndar. Até 50% da comissão bruta, sem exclusividade."
 >
   <section class="section">
-    <div class="container prose">
+    <div class="container">
       <p class="eyebrow">Corretores</p>
-      <h1>Quero me associar</h1>
-      <p>
-        A Uniplace é imobiliária com corretores associados e gancho para a parceria Quinto Andar. Associe-se e
-        trabalhe com estrutura, sem exclusividade.
+      <h1>Associe-se à Uniplace</h1>
+      <p class="abre">
+        Carteira de venda e locação, CRM e a parceria QuintoAndar para você trabalhar com estrutura e sem
+        exclusividade.
       </p>
-      <ul>
-        {benefits.map((b) => <li>{b}</li>)}
+      <p><a class="btn btn-primary" href="#formulario">Quero me associar</a></p>
+
+      <h2>O que você recebe</h2>
+      <ul class="cartoes">
+        {
+          beneficios.map(([t, d]) => (
+            <li>
+              <b>{t}</b>
+              <span>{d}</span>
+            </li>
+          ))
+        }
       </ul>
 
-      <form class="form" id="form-associar" data-wa={site.whatsapp.number}>
-        <label>
-          Nome
-          <input name="name" type="text" required autocomplete="name" />
-        </label>
-        <label>
-          Telefone / WhatsApp
-          <input name="phone" type="tel" required autocomplete="tel" />
-        </label>
-        <label>
-          E-mail
-          <input name="email" type="email" required autocomplete="email" />
-        </label>
-        <label>
-          CRECI (opcional)
-          <input name="creci" type="text" />
-        </label>
-        <label class="check">
-          <input name="consent" type="checkbox" required />
-          <span>
-            Aceito o uso dos meus dados para contato sobre associação, conforme a
-            <a href={sitePath("/privacidade")}>política de privacidade</a>.
-          </span>
-        </label>
-        <button class="btn btn-primary" type="submit">Enviar</button>
-      </form>
+      <h2>Como funciona a parceria</h2>
+      <ol class="passos">
+        {
+          passos.map(([t, d]) => (
+            <li>
+              <b>{t}</b>
+              <span>{d}</span>
+            </li>
+          ))
+        }
+      </ol>
 
-      <p class="alt">
-        Prefere falar antes?
-        <a href={waUrl('Olá! Sou corretor e quero me associar à Uniplace. Gostaria de esclarecer detalhes e agendar reunião.')}>
-          Falar no WhatsApp
-        </a>
-        (esclarecemos as dúvidas e agendamos uma reunião com a Uniplace).
-      </p>
+      <div class="duas">
+        <div>
+          <h2>Perguntas frequentes</h2>
+          {
+            perguntas.map(([p, r]) => (
+              <details>
+                <summary>{p}</summary>
+                <p>{r}</p>
+              </details>
+            ))
+          }
+        </div>
+
+        <div id="formulario">
+          <h2>Seus dados</h2>
+          <form class="form" id="form-associar" data-wa={site.whatsapp.number}>
+            <label>
+              Nome
+              <input name="name" type="text" required autocomplete="name" />
+            </label>
+            <label>
+              Telefone / WhatsApp
+              <input name="phone" type="tel" required autocomplete="tel" />
+            </label>
+            <label>
+              E-mail
+              <input name="email" type="email" required autocomplete="email" />
+            </label>
+            <label>
+              CRECI (opcional)
+              <input name="creci" type="text" />
+            </label>
+            <label>
+              Você atua com
+              <select name="atuacao" required>
+                <option value="">Escolha</option>
+                <option>Venda</option>
+                <option>Locação</option>
+                <option>Venda e locação</option>
+              </select>
+            </label>
+            <label>
+              Bairros em que atua (opcional)
+              <input name="bairros" type="text" />
+            </label>
+            <label class="check">
+              <input name="consent" type="checkbox" required />
+              <span>
+                Aceito o uso dos meus dados para contato sobre associação, conforme a
+                <a href={sitePath('/privacidade')}>política de privacidade</a>.
+              </span>
+            </label>
+            <button class="btn btn-primary" type="submit">Enviar pelo WhatsApp</button>
+          </form>
+          <p class="alt">
+            Prefere falar antes?
+            <a href={waUrl('Olá! Sou corretor e quero me associar à Uniplace. Gostaria de esclarecer detalhes e agendar reunião.')}>
+              Falar no WhatsApp
+            </a>
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 </BaseLayout>
@@ -75,24 +136,20 @@ import { sitePath } from '../lib/paths';
       e.preventDefault();
       var fd = new FormData(form);
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({
-        event: 'generate_lead',
-        lead_source: 'associar-form',
-        page_path: location.pathname,
-      });
-      var name = String(fd.get('name') || '');
-      var phone = String(fd.get('phone') || '');
-      var msg = 'Olá! Quero me associar à Uniplace.\nNome: ' + name + '\nTelefone: ' + phone;
-      var num = form.getAttribute('data-wa') || '';
-      window.location.href = 'https://wa.me/' + num + '?text=' + encodeURIComponent(msg);
+      window.dataLayer.push({ event: 'generate_lead', lead_source: 'associar-form', page_path: location.pathname });
+      var linhas = ['Olá! Quero me associar à Uniplace.'];
+      [['Nome', 'name'], ['Telefone', 'phone'], ['E-mail', 'email'], ['CRECI', 'creci'], ['Atuação', 'atuacao'], ['Bairros', 'bairros']].forEach(
+        function (c) {
+          var v = String(fd.get(c[1]) || '').trim();
+          if (v) linhas.push(c[0] + ': ' + v);
+        },
+      );
+      window.location.href = 'https://wa.me/' + (form.getAttribute('data-wa') || '') + '?text=' + encodeURIComponent(linhas.join('\n'));
     });
   })();
 </script>
 
 <style>
-  .prose {
-    max-width: 40rem;
-  }
   .eyebrow {
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -100,10 +157,74 @@ import { sitePath } from '../lib/paths';
     color: var(--color-primary);
     font-weight: 600;
   }
+  .abre {
+    max-width: 40rem;
+  }
+  h2 {
+    margin-top: 3rem;
+  }
+  .btn {
+    display: inline-block;
+    border: 0;
+    cursor: pointer;
+    padding: 0.75rem 1.25rem;
+    border-radius: var(--radius-md);
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .cartoes,
+  .passos {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1.25rem;
+  }
+  li {
+    display: grid;
+    gap: 0.35rem;
+    align-content: start;
+  }
+  .cartoes li {
+    padding: 1.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+  }
+  .passos {
+    counter-reset: passo;
+  }
+  .passos li {
+    counter-increment: passo;
+    border-top: 2px solid var(--color-primary);
+    padding-top: 0.75rem;
+  }
+  .passos li::before {
+    content: counter(passo);
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+  .duas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 0 3rem;
+    align-items: start;
+  }
+  #formulario {
+    scroll-margin-top: var(--header-height);
+  }
+  details {
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.85rem 0;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
   .form {
     display: grid;
     gap: 0.85rem;
-    margin: 1.5rem 0;
     padding: 1.25rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
@@ -117,10 +238,13 @@ import { sitePath } from '../lib/paths';
   }
   input[type='text'],
   input[type='tel'],
-  input[type='email'] {
+  input[type='email'],
+  select {
     padding: 0.65rem 0.75rem;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+    background: var(--color-surface);
+    color: inherit;
     font: inherit;
   }
   .check {
@@ -131,14 +255,6 @@ import { sitePath } from '../lib/paths';
   }
   .check input {
     margin-top: 0.2rem;
-  }
-  .btn {
-    border: 0;
-    cursor: pointer;
-    padding: 0.75rem 1.25rem;
-    border-radius: var(--radius-md);
-    font: inherit;
-    font-weight: 600;
   }
   .alt {
     font-size: var(--text-small);
