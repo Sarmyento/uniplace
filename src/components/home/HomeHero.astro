@@ -172,6 +172,12 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     background: #111;
     color: #fff;
   }
+  /* no celular, a altura que sobra com as barras do navegador à mostra: o rodapé da imagem não fica escondido */
+  @supports (height: 100svh) {
+    .abertura {
+      height: 100svh;
+    }
+  }
   .sr-only {
     position: absolute;
     width: 1px;
@@ -381,6 +387,9 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     outline-offset: 8px;
   }
   @media (max-width: 640px) {
+    .chamada {
+      bottom: calc(13vh + 48px);
+    }
     .anel {
       display: none;
     }
