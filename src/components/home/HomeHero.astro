@@ -1,5 +1,5 @@
 ---
-import { assetPath } from '../../lib/paths';
+import { assetPath, sitePath } from '../../lib/paths';
 
 /* Imagens ilustrativas geradas por IA (manhã, fim de tarde, noite). Não mostram imóvel da carteira. */
 const cena = (n: number) => ({
@@ -9,10 +9,12 @@ const cena = (n: number) => ({
   vertical: `${assetPath(`/images/hero/cena${n}-v-720.webp`)} 720w, ${assetPath(`/images/hero/cena${n}-v.webp`)} 1080w`,
   mini: assetPath(`/images/hero/cena${n}-mini.webp`),
 });
-const cenas = [
-  { titulo: ['BEM-VINDO A BH'], h: 'Descubra BH', p: 'Imóveis em BH, Nova Lima e Contagem, com corretores associados.', ...cena(1) },
-  { titulo: ['ENCONTRE SEU LUGAR'], h: 'Onde morar', p: 'Vista, luz e espaço. Veja por dentro antes de visitar.', ...cena(2) },
-  { titulo: ['EXPLORE', 'OS BAIRROS'], h: 'Onde você quer viver', p: 'Escolha o bairro na busca e compare.', ...cena(3) },
+/* Cada cena é um link. `sub` é a chamada na parte de baixo. */
+type Cena = { titulo: string[]; sub?: string; href: string; rotulo: string } & ReturnType<typeof cena>;
+const cenas: Cena[] = [
+  { titulo: ['BEM-VINDO À', 'UNIPLACE'], sub: 'Conheça mais', href: sitePath('/sobre'), rotulo: 'Bem-vindo à Uniplace: conheça mais', ...cena(1) },
+  { titulo: ['ENCONTRE SEU LUGAR'], sub: 'BUSCA PERSONALIZADA', href: '#imoveis-home', rotulo: 'Encontre seu lugar: busca personalizada', ...cena(2) },
+  { titulo: ['ANUNCIE CONOSCO'], sub: 'Quero anunciar', href: sitePath('/anunciar'), rotulo: 'Anuncie conosco: quero anunciar', ...cena(3) },
 ];
 const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
 ---
@@ -22,7 +24,7 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   <div class="cenas">
     {
       cenas.map((c, i) => (
-        <div class:list={['cena', { viva: i === 0 }]} data-cena data-h={c.h} data-p={c.p}>
+        <a class:list={['cena', { viva: i === 0 }]} data-cena href={c.href} aria-label={c.rotulo}>
           <picture>
             <source media="(orientation: portrait)" srcset={c.vertical} sizes="max(100vw, 56vh)" />
             <img
@@ -49,12 +51,22 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
               </span>
             ))}
           </p>
-        </div>
+        </a>
       ))
     }
   </div>
   <div class="nuvens" style={`background-image:${nuvens}`}></div>
   <div class="esfuma"></div>
+  {
+    /* fora das cenas para ficar acima do esfumado; para teclado e leitor de tela vale o link da imagem */
+    cenas.map((c, i) =>
+      c.sub ? (
+        <a class:list={['chamada', { viva: i === 0 }]} data-chamada={i} href={c.href} tabindex="-1" aria-hidden="true">
+          {c.sub}
+        </a>
+      ) : null,
+    )
+  }
   <div class="trilho">
     <div class="anel a1"></div>
     <div class="anel a2"></div>
@@ -63,10 +75,6 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
         <button type="button" class="mini" data-mini={i} aria-label={`Ver a cena ${i + 1}`} style={`background-image:url('${c.mini}')`} />
       ))
     }
-    <div class="legenda">
-      <h2>{cenas[0].h}</h2>
-      <p>{cenas[0].p}</p>
-    </div>
   </div>
 </section>
 
@@ -74,7 +82,7 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   const abertura = document.querySelector<HTMLElement>('[data-abertura]')!;
   const cenas = [...abertura.querySelectorAll<HTMLElement>('[data-cena]')];
   const minis = [...abertura.querySelectorAll<HTMLButtonElement>('[data-mini]')];
-  const legenda = abertura.querySelector<HTMLElement>('.legenda')!;
+  const chamadas = [...abertura.querySelectorAll<HTMLElement>('[data-chamada]')];
   const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let atual = 0;
   let relogio = 0;
@@ -99,13 +107,16 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
       const anel = abertura.querySelector<HTMLElement>(`.a${i + 1}`)!;
       Object.assign(anel.style, { width: `${2 * r}px`, height: `${2 * r}px`, left: `${cx - r}px`, top: `${cy - r}px` });
     });
-    legenda.style.right = `${W - (cx - grande / 2) + Math.max(20, W * 0.03)}px`;
-    legenda.style.top = `${cy - 34}px`;
   }
 
   function agenda() {
     clearTimeout(relogio);
-    if (!parado && visivel) relogio = window.setTimeout(() => vai((atual + 1) % cenas.length), 5200);
+    if (!parado && visivel)
+      relogio = window.setTimeout(() => {
+        /* quem navega por teclado não perde o link focado */
+        if (abertura.querySelector('[data-cena]:focus-visible')) agenda();
+        else vai((atual + 1) % cenas.length);
+      }, 5200);
   }
 
   function vai(n: number) {
@@ -115,12 +126,7 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
       c.classList.toggle('saindo', i === atual);
     });
     atual = n;
-    legenda.classList.remove('mostra');
-    window.setTimeout(() => {
-      legenda.querySelector('h2')!.textContent = cenas[n].dataset.h ?? '';
-      legenda.querySelector('p')!.textContent = cenas[n].dataset.p ?? '';
-      legenda.classList.add('mostra');
-    }, 450);
+    chamadas.forEach((c) => c.classList.toggle('viva', Number(c.dataset.chamada) === n));
     trilho(n);
     agenda();
   }
@@ -132,7 +138,6 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   void abertura.offsetWidth;
   requestAnimationFrame(() => {
     abertura.classList.add('pronta');
-    legenda.classList.add('mostra');
   });
   new IntersectionObserver(([e]) => {
     visivel = e.isIntersecting;
@@ -184,6 +189,12 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   .cena {
     visibility: hidden;
     overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+  }
+  .cena:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: -6px;
   }
   .cena.saindo {
     visibility: visible;
@@ -202,7 +213,7 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
       clip-path: inset(0);
     }
   }
-  .cena img {
+  .cena picture img {
     position: absolute;
     inset: -2%;
     width: 104%;
@@ -210,7 +221,7 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     object-fit: cover;
     translate: calc(var(--px, 0) * -0.6%) calc(var(--py, 0) * -0.5%);
   }
-  .cena.viva img {
+  .cena.viva picture img {
     animation: aproxima 12s ease-out forwards;
   }
   @keyframes aproxima {
@@ -240,10 +251,12 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     overflow: hidden;
     vertical-align: top;
     padding-bottom: 0.04em;
+    margin-top: -0.14em;
     margin-right: 0.22em;
   }
   .w span {
     display: inline-block;
+    padding-top: 0.14em; /* espaço para o acento do "À" não ser cortado */
     background: linear-gradient(rgb(255 255 255 / 0.97), rgb(255 255 255 / 0.84) 40%, rgb(255 255 255 / 0.25));
     -webkit-background-clip: text;
     background-clip: text;
@@ -253,6 +266,35 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
   }
   .pronta .viva .w span {
     transform: none;
+  }
+  /* logo acima da faixa dos imóveis, que cobre os últimos 13vh da abertura */
+  .chamada {
+    position: absolute;
+    z-index: 5;
+    left: 50%;
+    bottom: calc(13vh + 26px);
+    translate: -50% 0;
+    visibility: hidden;
+    padding: 0.7rem 1.5rem;
+    border: 1.5px solid rgb(255 255 255 / 0.7);
+    border-radius: 99px;
+    background: rgb(0 0 0 / 0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: #fff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .chamada.viva {
+    visibility: visible;
+  }
+  .chamada:hover {
+    background: rgb(0 0 0 / 0.75);
+    color: #fff;
   }
   .nuvens {
     position: absolute;
@@ -300,20 +342,17 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     pointer-events: none;
   }
   .anel,
-  .mini,
-  .legenda {
+  .mini {
     position: absolute;
     border-radius: 50%;
   }
   /* antes de o script posicionar, ficam invisíveis: assim não contam como salto de layout */
   .abertura:not(.pronta) .anel,
-  .abertura:not(.pronta) .mini,
-  .abertura:not(.pronta) .legenda {
+  .abertura:not(.pronta) .mini {
     visibility: hidden;
   }
   .pronta .anel,
-  .pronta .mini,
-  .pronta .legenda {
+  .pronta .mini {
     transition:
       top 0.9s cubic-bezier(0.65, 0, 0.35, 1),
       left 0.9s cubic-bezier(0.65, 0, 0.35, 1),
@@ -341,40 +380,14 @@ const nuvens = `url('${assetPath('/images/hero/nuvens.webp')}')`;
     outline: 1.5px solid rgb(255 255 255 / 0.55);
     outline-offset: 8px;
   }
-  .legenda {
-    border-radius: 0;
-    border-right: 3px solid #fff;
-    padding-right: 16px;
-    text-align: right;
-    opacity: 0;
-    text-shadow: 0 1px 3px rgb(20 10 10 / 0.8), 0 0 22px rgb(20 10 10 / 0.7);
-  }
-  .legenda.mostra {
-    opacity: 1;
-  }
-  .legenda h2 {
-    color: #fff;
-    font-family: var(--font-body);
-    font-weight: 300;
-    font-size: clamp(1.6rem, 2.75vw, 2.5rem);
-    margin: 0;
-    white-space: nowrap;
-  }
-  .legenda p {
-    max-width: 250px;
-    margin: 8px 0 0 auto;
-    font-size: 0.9rem;
-    line-height: 1.4;
-  }
   @media (max-width: 640px) {
-    .legenda,
     .anel {
       display: none;
     }
     .titulo {
       font-size: 12vw;
       white-space: normal;
-      right: 76px;
+      right: 3vw;
       left: 5vw;
     }
   }
