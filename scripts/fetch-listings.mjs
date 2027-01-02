@@ -8,6 +8,7 @@
  */
 import { copyFile, mkdir, writeFile, access, readFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
+import { grafiasDivergentes } from '../src/lib/bairros.mjs';
 
 async function loadDotEnv() {
   try {
@@ -82,6 +83,11 @@ async function fetchRemoteFeed(url) {
   await writeFile(destinationPath, xmlContent, 'utf8');
   const count = (xmlContent.match(/<listing\b/g) || []).length;
   console.log(`[listings] Feed fetched to .cache/listings.xml (${count} listings).`);
+
+  const bairros = [...xmlContent.matchAll(/<neighborhood>([\s\S]*?)<\/neighborhood>/g)].map((m) => m[1].trim());
+  for (const grafias of grafiasDivergentes(bairros)) {
+    console.warn(`[listings] Bairro escrito de formas diferentes (corrigir no CRM): ${grafias.join(' | ')}`);
+  }
 }
 
 async function main() {

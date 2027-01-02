@@ -1,5 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { padronizaBairros } from './bairros.mjs';
 
 export interface Listing {
   id: string;
@@ -125,7 +126,7 @@ function parseListings(xml: string): Listing[] {
 }
 
 export function getListings(options?: { limit?: number; featuredOnly?: boolean }): Listing[] {
-  let listings = parseListings(readXml());
+  let listings = padronizaBairros(parseListings(readXml()));
   if (options?.featuredOnly) {
     listings = listings.filter((item) => item.featured);
   }

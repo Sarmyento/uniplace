@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ListingDetail from '../components/listings/ListingDetail.astro';
 import { getListings, getListingSlugs } from '../lib/listings';
 import { sitePath } from '../lib/paths';
+import { mesmoBairro } from '../lib/bairros.mjs';
 
 export function getStaticPaths() {
   const slugs = getListingSlugs();
@@ -17,7 +18,7 @@ const listing = todos[indice];
 
 /* Próximo do mesmo bairro, seguindo a ordem do catálogo; sem vizinho, o seguinte da lista. */
 const emFila = listing ? [...todos.slice(indice + 1), ...todos.slice(0, indice)] : [];
-const proximo = emFila.find((item) => item.neighborhood === listing?.neighborhood) ?? emFila[0];
+const proximo = emFila.find((item) => listing && mesmoBairro(item, listing)) ?? emFila[0];
 ---
 
 {
@@ -32,7 +33,7 @@ const proximo = emFila.find((item) => item.neighborhood === listing?.neighborhoo
     >
       <ListingDetail
         listing={listing}
-        noBairro={todos.filter((item) => item.neighborhood === listing.neighborhood).length}
+        noBairro={todos.filter((item) => mesmoBairro(item, listing)).length}
         proximo={proximo}
       />
     </BaseLayout>
