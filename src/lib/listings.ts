@@ -33,6 +33,10 @@ export interface Listing {
   description: string;
   features: string[];
   amenities: string[];
+  /** Texto livre do CRM; vazio quando o feed não informa. */
+  floorType: string;
+  /** 0 quando o feed não informa. */
+  balconies: number;
 }
 
 function readXml(): string {
@@ -44,6 +48,13 @@ function readXml(): string {
 
 function getTag(block: string, tag: string): string {
   return block.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`))?.[1]?.trim() ?? '';
+}
+
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+
+// Uma passada só, para não decodificar duas vezes.
+function decodeXml(text: string): string {
+  return text.replace(/&(amp|lt|gt|quot|apos);/g, (_, name: string) => ENTITIES[name]);
 }
 
 function parseListings(xml: string): Listing[] {
@@ -120,6 +131,8 @@ function parseListings(xml: string): Listing[] {
             .map((item) => item.trim())
             .filter(Boolean)
         : [],
+      floorType: decodeXml(getTag(block, 'floor_type')),
+      balconies: Number(getTag(block, 'balconies')) || 0,
     };
   });
 }
@@ -135,6 +148,14 @@ export function getListings(options?: { limit?: number; featuredOnly?: boolean }
     listings = listings.slice(0, options.limit);
   }
   return listings;
+}
+
+/** "Piso: ..." e "Varanda" ou "N varandas", só do que o feed informa. */
+export function detalhesDoImovel({ floorType, balconies }: Listing): string[] {
+  return [
+    floorType && `Piso: ${floorType}`,
+    balconies > 0 && (balconies === 1 ? 'Varanda' : `${balconies} varandas`),
+  ].filter(Boolean) as string[];
 }
 
 export function getListingBySlug(slug: string): Listing | undefined {
